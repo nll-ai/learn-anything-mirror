@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRISPR concept map: how a gene gets switched off</title>
+<meta name="description" content="Cas9 cuts both strands of the DNA, the cell patches the cut, and the patched gene no longer works. Every arrow below is blank. Say what you think goes on it, then click the arrow to check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soot-2:#151009; --soot:#1d1712; --soot-3:#241d15;
+    --ivory:#f3efe3; --paper:#fbfaf6; --ink:#1c1814; --ink-soft:#57504a;
+    --rule:#e1dcd0; --brass:#c9a86a; --brass-deep:#7a5f33; --jade:#35785a;
+    --ivory-dim:#d8d2c0; --ivory-faint:#a89f8a;
+    --font-display:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --font-label:'Archivo','Helvetica Neue',Arial,sans-serif;
+    --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px);
+    --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font-display);color:var(--ink);background:var(--paper);display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%}
+  header{padding:14px 20px 12px;padding-left:max(20px,var(--safe-l));padding-right:max(20px,var(--safe-r));padding-top:max(14px,var(--safe-t));border-bottom:1px solid var(--rule);background:var(--paper)}
+  .kicker{font-family:var(--font-label);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 6px}
+  h1{font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+  .lede{font-size:clamp(15.5px,1.6vw,17.5px);line-height:1.55;color:var(--ink-soft);margin:0;max-width:78ch}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  #count{font-family:var(--font-label);font-size:13px;font-weight:600;color:var(--brass-deep);letter-spacing:.02em;margin-right:auto}
+  button{font-family:var(--font-label);font-size:13.5px;font-weight:600;padding:7px 12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;cursor:pointer;line-height:1}
+  button:hover{border-color:var(--soot)}
+  button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+  .zoom{display:flex;gap:6px}
+  .zoom button{width:34px;padding:7px 0;font-size:15px}
+  main{position:relative;height:clamp(420px,62vh,820px)}
+  #map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  #map.dragging{cursor:grabbing}
+  .node rect{fill:var(--ivory);stroke:var(--rule);stroke-width:1.2}
+  .node text{font-family:var(--font-display);font-size:18px;font-weight:500;fill:var(--ink)}
+  .edge path{fill:none;stroke:#b8b0a0;stroke-width:1.6}
+  .edge.revealed path{stroke:var(--brass-deep);stroke-width:1.8}
+  .pill{cursor:pointer;outline:none}
+  .pill rect{fill:var(--paper);stroke:#cdb98f;stroke-width:1.3;stroke-dasharray:4 3}
+  .pill .q{font-family:var(--font-label);font-size:14px;font-weight:700;fill:var(--brass-deep)}
+  .pill .txt{font-family:var(--font-label);font-size:13px;font-weight:500;fill:var(--ink);opacity:0}
+  .pill.revealed rect{fill:var(--ivory);stroke:var(--brass-deep);stroke-dasharray:none}
+  .pill.revealed .q{opacity:0}
+  .pill.revealed .txt{opacity:1}
+  .pill .q,.pill .txt,.pill rect{transition:opacity .18s ease}
+  .pill:hover rect{stroke:var(--soot)}
+  .pill.email rect{stroke-dasharray:2 3}
+  #hint{position:absolute;left:12px;top:12px;font-family:var(--font-label);font-size:12.5px;color:var(--ink-soft);background:rgba(251,250,246,.9);border:1px solid var(--rule);border-radius:8px;padding:5px 9px;pointer-events:none;max-width:calc(100% - 24px)}
+  footer{border-top:1px solid var(--rule);background:var(--paper);padding:10px 20px;padding-left:max(20px,var(--safe-l));padding-right:max(20px,var(--safe-r));padding-bottom:max(10px,var(--safe-b));font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  footer a{color:var(--brass-deep);text-decoration:underline}
+  #sentence{font-size:16.5px;line-height:1.5;color:var(--ink);margin:0 0 4px;min-height:1.5em}
+  #sentence .lbl{color:var(--brass-deep);font-style:italic}
+  #sentence .sep{color:var(--ivory-faint);padding:0 .35em}
+  #list{border-top:1px solid var(--rule);background:var(--paper);padding:0 20px;padding-left:max(20px,var(--safe-l));padding-right:max(20px,var(--safe-r))}
+  #list summary{cursor:pointer;font-family:var(--font-label);font-size:13px;font-weight:600;color:var(--brass-deep);letter-spacing:.02em;padding:12px 0;list-style:none;display:flex;align-items:center;gap:8px}
+  #list summary::-webkit-details-marker{display:none}
+  #list summary::before{content:'';width:7px;height:7px;border-right:1.5px solid var(--brass-deep);border-bottom:1.5px solid var(--brass-deep);transform:rotate(-45deg);transition:transform .15s}
+  #list[open] summary::before{transform:rotate(45deg)}
+  #list ol{margin:0 0 14px;padding:0;list-style:none;columns:2;column-gap:28px}
+  #list li{break-inside:avoid;font-size:16px;line-height:1.5;padding:7px 0;border-top:1px solid var(--rule)}
+  #list li:first-child{border-top:0}
+  #list .sep{color:var(--ivory-faint);padding:0 .4em}
+  #list .blank{font-family:var(--font-label);font-size:13px;font-weight:500;color:var(--ink);background:var(--paper);border:1px dashed #cdb98f;border-radius:999px;padding:3px 14px;cursor:pointer;line-height:1.3;display:inline}
+  #list .blank:hover{border-color:var(--soot)}
+  #list li.revealed .blank{background:var(--ivory);border:1px solid var(--brass-deep);font-style:normal}
+  @media (max-width:640px){
+    header{padding-bottom:10px}
+    .lede{font-size:15.5px}
+    #sentence{font-size:15px}
+    footer .how{display:none}
+    main{height:clamp(360px,52vh,560px)}
+    #list ol{columns:1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Learn Anything · Concept map</p>
+  <h1>CRISPR: how a gene gets switched off</h1>
+  <p class="lede">Cas9 cuts both strands of the DNA, the cell patches the cut, and the patched gene no longer works. Every arrow below is blank. Say what you think goes on it, then click the arrow to check.</p>
+  <div class="bar">
+    <span id="count" aria-live="polite">0 of 0 arrows labeled</span>
+    <button type="button" id="reveal">Reveal all</button>
+    <button type="button" id="reset">Start over</button>
+    <span class="zoom" aria-label="Zoom">
+      <button type="button" id="zin" aria-label="Zoom in">+</button>
+      <button type="button" id="zout" aria-label="Zoom out">−</button>
+      <button type="button" id="zfit" aria-label="Zoom to fit" style="width:auto;padding:7px 10px">Fit</button>
+    </span>
+  </div>
+</header>
+<main>
+  <div id="hint">Drag to move · scroll or pinch to zoom · tap an arrow to check its label</div>
+  <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept map: CRISPR: how a gene gets switched off">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8a7d66"></path>
+      </marker>
+      <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#7a5f33"></path>
+      </marker>
+    </defs>
+    <g id="world">
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </g>
+  </svg>
+</main>
+<details id="list">
+  <summary>Read every arrow as a sentence</summary>
+  <ol id="listrows"></ol>
+</details>
+<footer>
+  <p id="sentence" aria-live="polite">Read an arrow as one sentence: the box it leaves, the label on the arrow, the box it enters. Say each label out loud before you click to check it.</p>
+  <span class="how">Concept maps put the most general idea at the top and read downward. </span><a href="https://learn-anything.nonlinearlabs.ai">Learn Anything</a>
+</footer>
+<script>
+const DATA = {"width":1600,"height":1000,"nodes":[{"id":"crispr","label":"CRISPR-Cas9","x":800,"y":90},{"id":"grna","label":"Guide RNA","x":520,"y":250},{"id":"cas9","label":"Cas9 protein","x":1080,"y":250},{"id":"target","label":"Target gene","x":330,"y":410},{"id":"pam","label":"PAM sequence","x":690,"y":410},{"id":"cut","label":"Cas9 cuts both strands of the DNA","x":1000,"y":520},{"id":"nhej","label":"Non-homologous end joining","x":700,"y":690},{"id":"indels","label":"Insertions and deletions","x":380,"y":690},{"id":"frame","label":"Shifted reading frame","x":380,"y":850},{"id":"stop","label":"Early stop codon","x":700,"y":850},{"id":"off","label":"The gene stops working","x":1000,"y":850},{"id":"ko","label":"Knockout cell","x":1290,"y":850},{"id":"hdr","label":"Repair template","x":1340,"y":560},{"id":"edit","label":"Precise edit","x":1340,"y":710}],"links":[{"from":"crispr","to":"grna","label":"is aimed by a"},{"from":"crispr","to":"cas9","label":"is built around the"},{"from":"grna","to":"target","label":"base-pairs with a stretch of the"},{"from":"target","to":"pam","label":"carries, right beside that stretch, a"},{"from":"cas9","to":"pam","label":"cuts only next to a"},{"from":"grna","to":"cut","label":"picks the site for"},{"from":"cas9","to":"cut","label":"is the enzyme behind"},{"from":"cut","to":"nhej","label":"the cell repairs the cut by"},{"from":"nhej","to":"indels","label":"often leaves a few extra or missing bases, called"},{"from":"indels","to":"frame","label":"can add up to a"},{"from":"frame","to":"stop","label":"runs into, sooner or later, an"},{"from":"stop","to":"off","label":"ends the protein early, so"},{"from":"cut","to":"off","label":"the cell repairs the cut, often with a small mistake, and","letter":"email"},{"from":"off","to":"ko","label":"makes the cell a"},{"from":"cut","to":"hdr","label":"can instead be repaired with a"},{"from":"hdr","to":"edit","label":"is copied to make a"}]};
+</script>
+<script>
+(function(){
+  "use strict";
+  const svg = document.getElementById('map');
+  const world = document.getElementById('world');
+  const gEdges = document.getElementById('edges');
+  const gNodes = document.getElementById('nodes');
+  const countEl = document.getElementById('count');
+  const sentenceEl = document.getElementById('sentence');
+  const NS = 'http://www.w3.org/2000/svg';
+  const NODE_FONT = "500 19px 'EB Garamond','Iowan Old Style',Palatino,Georgia,serif";
+  const PILL_FONT = "500 14px 'Archivo','Helvetica Neue',Arial,sans-serif";
+  const NODE_PAD_X = 16, NODE_PAD_Y = 11, NODE_MAX_W = 250, NODE_LINE_H = 24;
+  const PILL_PAD_X = 10, PILL_PAD_Y = 6, PILL_MAX_W = 300, PILL_LINE_H = 16;
+  const GAP_FROM = 6, GAP_TO = 14;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const byId = {};
+  DATA.nodes.forEach(n => byId[n.id] = n);
+
+  function measure(font, text){ ctx.font = font; return ctx.measureText(text).width; }
+  function wrap(font, text, maxW){
+    const words = text.split(/\s+/), lines = []; let cur = '';
+    for (const w of words){
+      const t = cur ? cur + ' ' + w : w;
+      if (cur && measure(font, t) > maxW){ lines.push(cur); cur = w; } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function el(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function intersect(a, b){
+    return !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  }
+
+  // ---- reveal state (kept across rebuilds) ----
+  const state = DATA.links.map(() => false);
+  let pills = [];
+
+  function build(){
+  gEdges.replaceChildren(); gNodes.replaceChildren(); pills = [];
+  // ---- nodes ----
+  const rects = {};
+  DATA.nodes.forEach(n => {
+    const lines = wrap(NODE_FONT, n.label, NODE_MAX_W);
+    let w = 0; lines.forEach(l => { w = Math.max(w, measure(NODE_FONT, l)); });
+    n.lines = lines; n.w = Math.ceil(w) + NODE_PAD_X * 2; n.h = lines.length * NODE_LINE_H + NODE_PAD_Y * 2 - 4;
+    rects[n.id] = { x: n.x - n.w / 2, y: n.y - n.h / 2, w: n.w, h: n.h };
+  });
+  DATA.nodes.forEach(n => {
+    const g = el('g', { class: 'node' }, gNodes);
+    el('rect', { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: 10, ry: 10 }, g);
+    const text = el('text', { x: n.x, y: n.y - (n.lines.length - 1) * NODE_LINE_H / 2 + 6, 'text-anchor': 'middle' }, g);
+    n.lines.forEach((line, i) => {
+      const tspan = el('tspan', { x: n.x, dy: i === 0 ? 0 : NODE_LINE_H }, text);
+      tspan.textContent = line;
+    });
+  });
+
+  // ---- edges ----
+  function trimmed(a, b){
+    const A = byId[a], B = byId[b];
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const sA = Math.min(dx ? (A.w / 2 + GAP_FROM) / Math.abs(dx) : Infinity, dy ? (A.h / 2 + GAP_FROM) / Math.abs(dy) : Infinity);
+    const sB = 1 - Math.min(dx ? (B.w / 2 + GAP_TO) / Math.abs(dx) : Infinity, dy ? (B.h / 2 + GAP_TO) / Math.abs(dy) : Infinity);
+    return { x1: A.x + dx * sA, y1: A.y + dy * sA, x2: A.x + dx * sB, y2: A.y + dy * sB };
+  }
+  const placedPills = [];
+  DATA.links.forEach((lk, idx) => {
+    const A = byId[lk.from], B = byId[lk.to];
+    const seg = trimmed(lk.from, lk.to);
+    const g = el('g', { class: 'edge' + (lk.letter === 'email' ? ' email' : '') }, gEdges);
+    const path = el('path', { d: `M${seg.x1},${seg.y1} L${seg.x2},${seg.y2}`, 'marker-end': 'url(#arrow)' }, g);
+    lk._g = g; lk._path = path;
+
+    // label pill: placed beside the segment, flipped if it would hit a node
+    const lines = wrap(PILL_FONT, lk.label, PILL_MAX_W);
+    let tw = 0; lines.forEach(l => { tw = Math.max(tw, measure(PILL_FONT, l)); });
+    let pw = Math.ceil(tw) + PILL_PAD_X * 2, ph = lines.length * PILL_LINE_H + PILL_PAD_Y * 2 - 2;
+    const dx = seg.x2 - seg.x1, dy = seg.y2 - seg.y1, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    let nx = -uy, ny = ux;                       // left normal
+    if (ny > 0 || (Math.abs(ny) < 0.35 && nx < 0)){ nx = -nx; ny = -ny; } // prefer up, else right
+    const mid = { x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2 };
+    const nodeHit = r => Object.values(rects).some(rc => intersect(r, { x: rc.x - 6, y: rc.y - 6, w: rc.w + 12, h: rc.h + 12 }));
+    const pillHit = r => placedPills.some(p => intersect(r, p));
+    let box = null;
+    const cands = [];
+    for (const along of [0, 0.18, -0.18, 0.32, -0.32]){
+      for (const side of [1, -1]){
+        cands.push({ cx: mid.x + ux * along * len + nx * side * (ph / 2 + 14), cy: mid.y + uy * along * len + ny * side * (ph / 2 + 14) });
+      }
+    }
+    cands.push({ cx: mid.x, cy: mid.y }); // last resort: on the line
+    for (const c of cands){
+      const r = { x: c.cx - pw / 2, y: c.cy - ph / 2, w: pw, h: ph };
+      if (!nodeHit(r) && !pillHit(r)){ box = r; break; }
+    }
+    if (!box) box = { x: mid.x - pw / 2, y: mid.y - ph / 2, w: pw, h: ph };
+    placedPills.push(box);
+    const pg = el('g', { class: 'pill' + (lk.letter === 'email' ? ' email' : ''), role: 'button', tabindex: '0',
+      'aria-label': `Arrow from ${A.label} to ${B.label}. Label hidden; press Enter to reveal.` }, g);
+    el('rect', { x: box.x, y: box.y, width: box.w, height: box.h, rx: box.h / 2, ry: box.h / 2 }, pg);
+    const q = el('text', { class: 'q', x: box.x + box.w / 2, y: box.y + box.h / 2 + 5, 'text-anchor': 'middle' }, pg);
+    q.textContent = '?';
+    const tx = el('text', { class: 'txt', x: box.x + box.w / 2, y: box.y + PILL_PAD_Y + 11, 'text-anchor': 'middle' }, pg);
+    lines.forEach((line, i) => { const ts = el('tspan', { x: box.x + box.w / 2, dy: i === 0 ? 0 : PILL_LINE_H }, tx); ts.textContent = line; });
+    pg.dataset.idx = idx;
+    pills.push(pg);
+    lk._pill = pg;
+    if (state[idx]) { lk._g.classList.add('revealed'); lk._pill.classList.add('revealed'); lk._path.setAttribute('marker-end', 'url(#arrow-on)'); }
+  });
+  }
+
+  // ---- sentence list (shares state with the map; the readable path on a phone) ----
+  const listEl = document.getElementById('list');
+  const rowsEl = document.getElementById('listrows');
+  const rows = DATA.links.map((lk, idx) => {
+    const li = document.createElement('li');
+    const mk = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; return s; };
+    li.append(mk('', byId[lk.from].label), mk('sep', '→'));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'blank'; b.dataset.idx = idx;
+    b.textContent = '?'; b.setAttribute('aria-label', `Label on the arrow from ${byId[lk.from].label} to ${byId[lk.to].label}; press to reveal`);
+    b.addEventListener('click', () => toggle(idx));
+    li.append(b, mk('sep', '→'), mk('', byId[lk.to].label));
+    rowsEl.appendChild(li);
+    return { li, b };
+  });
+  if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) listEl.open = true;
+
+  // ---- reveal ----
+  function renderCount(){
+    const n = state.filter(Boolean).length;
+    countEl.textContent = `${n} of ${state.length} arrows labeled`;
+    document.querySelector('#list summary').lastChild.textContent = `Read every arrow as a sentence (${n} of ${state.length} labeled)`;
+  }
+  function sentence(lk){
+    const A = byId[lk.from], B = byId[lk.to];
+    sentenceEl.replaceChildren();
+    const mk = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; return s; };
+    sentenceEl.append(mk('', A.label), mk('sep', '→'), mk('lbl', lk.label), mk('sep', '→'), mk('', B.label));
+  }
+  function toggle(i, force){
+    const lk = DATA.links[i];
+    state[i] = force === undefined ? !state[i] : force;
+    lk._g.classList.toggle('revealed', state[i]);
+    lk._pill.classList.toggle('revealed', state[i]);
+    lk._path.setAttribute('marker-end', state[i] ? 'url(#arrow-on)' : 'url(#arrow)');
+    lk._pill.setAttribute('aria-label', state[i]
+      ? `Arrow from ${byId[lk.from].label} to ${byId[lk.to].label}: ${lk.label}.`
+      : `Arrow from ${byId[lk.from].label} to ${byId[lk.to].label}. Label hidden; press Enter to reveal.`);
+    if (state[i]) sentence(lk);
+    const row = rows[i]; row.li.classList.toggle('revealed', state[i]);
+    row.b.textContent = state[i] ? lk.label : '?';
+    row.b.setAttribute('aria-label', state[i] ? `Arrow from ${byId[lk.from].label} to ${byId[lk.to].label}: ${lk.label}` : `Label on the arrow from ${byId[lk.from].label} to ${byId[lk.to].label}; press to reveal`);
+    renderCount();
+  }
+  function pillIndex(target){ const p = target && target.closest ? target.closest('.pill') : null; return p ? +p.dataset.idx : -1; }
+
+  // ---- pan / zoom ----
+  let k = 1, ttx = 0, tty = 0;
+  const hintEl = document.getElementById('hint');
+  function hideHint(){ if (hintEl) hintEl.remove(); }
+  function apply(){ world.setAttribute('transform', `translate(${ttx} ${tty}) scale(${k})`); }
+  function fit(){
+    const r = svg.getBoundingClientRect(), pad = 28;
+    if (!r.width || !r.height) return;
+    const kw = (r.width - pad * 2) / DATA.width, kh = (r.height - pad * 2) / DATA.height;
+    if (kw < kh){ k = kw; ttx = pad; tty = pad; }          // portrait: fit the width, start at the top, drag down to read
+    else { k = kh; ttx = (r.width - DATA.width * k) / 2; tty = (r.height - DATA.height * k) / 2; }
+    apply();
+  }
+  function zoomAt(cx, cy, f){
+    const nk = Math.min(4, Math.max(0.15, k * f));
+    ttx = cx - (cx - ttx) * (nk / k); tty = cy - (cy - tty) * (nk / k); k = nk; apply();
+  }
+  const pointers = new Map();
+  let dragStart = null, moved = 0, pinch = null;
+  svg.addEventListener('wheel', e => { e.preventDefault(); hideHint(); const r = svg.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+  svg.addEventListener('pointerdown', e => {
+    hideHint();
+    svg.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1){ dragStart = { x: e.clientX, y: e.clientY, ttx, tty }; moved = 0; }
+    if (pointers.size === 2){
+      const [a, b] = [...pointers.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, ttx, tty };
+    }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && dragStart){
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+      moved = Math.max(moved, Math.hypot(dx, dy));
+      if (moved > 4){ svg.classList.add('dragging'); ttx = dragStart.ttx + dx; tty = dragStart.tty + dy; apply(); }
+    } else if (pointers.size === 2 && pinch){
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), r = svg.getBoundingClientRect();
+      const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+      const f = d / pinch.d, nk = Math.min(4, Math.max(0.15, pinch.k * f));
+      ttx = cx - (pinch.cx - r.left - pinch.ttx) * (nk / pinch.k); tty = cy - (pinch.cy - r.top - pinch.tty) * (nk / pinch.k); k = nk; apply();
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 0){
+      svg.classList.remove('dragging');
+      if (moved <= 4 && dragStart){ const i = pillIndex(e.target); if (i >= 0) toggle(i); }
+      dragStart = null;
+    }
+  }
+  svg.addEventListener('pointerup', endPointer);
+  svg.addEventListener('pointercancel', endPointer);
+  svg.addEventListener('keydown', e => { const i = pillIndex(e.target); if (i >= 0 && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); toggle(i); } });
+  document.getElementById('zin').addEventListener('click', () => { const r = svg.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.3); });
+  document.getElementById('zout').addEventListener('click', () => { const r = svg.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.3); });
+  document.getElementById('zfit').addEventListener('click', fit);
+  document.getElementById('reveal').addEventListener('click', () => { DATA.links.forEach((_, i) => { if (!state[i]) toggle(i, true); }); sentenceEl.replaceChildren(document.createTextNode('Every arrow is labeled now. Reread the map top to bottom and say each sentence back before you look at it again.')); });
+  document.getElementById('reset').addEventListener('click', () => { DATA.links.forEach((_, i) => toggle(i, false)); sentenceEl.replaceChildren(document.createTextNode('Read an arrow as one sentence: the box it leaves, the label on the arrow, the box it enters. Say each label out loud before you click to check it.')); fit(); });
+  let resizeTimer = null;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fit, 60); }).observe(svg);
+
+  build(); renderCount(); fit();
+  // Re-measure once the web fonts are in, so box sizes match the real glyphs.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { build(); fit(); });
+})();
+</script>
+</body>
+</html>
