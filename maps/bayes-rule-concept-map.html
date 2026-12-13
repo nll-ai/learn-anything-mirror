@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<title>Bayes' rule concept map: why a positive test can still be a false alarm</title>
+<meta name="description" content="Each arrow is blank. Write a sentence on how one box leads to the next, then compare it with our explanation. The short label appears afterward as a summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  --soot:#1a2224; --ivory:#f3f2ea; --paper:#f4f6f2; --ink:#1c1814; --ink-soft:#57504a;
+  --rule:#d3d8d4; --brass:#8ebac2; --brass-deep:#1d5360; --jade:#35785a; --rust:#a4492f;
+  --edge:#7a8b8f; --accent-line:#9bb7bc; --partial:#7a5f33;
+  --font-display:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --font-label:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--font-display);color:var(--ink);background-color:var(--paper);
+  background-image:radial-gradient(rgba(29,83,96,.11) 1px, transparent 1.2px);
+  background-size:18px 18px;-webkit-text-size-adjust:100%;min-height:100dvh
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{padding:12px 0 6px}
+.kicker{font-family:var(--font-label);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 4px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.12em;background:var(--soot);color:var(--brass);border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:1px}
+h1{font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.lede{font-size:16px;line-height:1.45;color:var(--ink-soft);margin:0;max-width:70ch}
+.bar{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#progress{font-family:var(--font-label);font-size:13px;font-weight:600;color:var(--brass-deep)}
+.bar-links{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 4px}
+button{font-family:var(--font-label);font-size:15px;font-weight:600;min-height:44px;min-width:44px;padding:10px 16px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;line-height:1.1}
+button:hover{border-color:var(--soot)}
+button:focus-visible,[role=button]:focus-visible,textarea:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button.primary{background:var(--soot);color:var(--ivory);border-color:var(--soot)}
+button.link{border-color:transparent;background:transparent;color:var(--brass-deep);text-decoration:underline;text-underline-offset:3px;padding:10px 8px}
+button.go{background:#e6f1ea;border-color:var(--jade);color:#1f4d38}
+button.mid{background:#f6ecd5;border-color:var(--partial);color:#5a431f}
+button.no{background:#f7e4dc;border-color:var(--rust);color:#7a2f1c}
+/* start cards */
+.tri.h{flex-direction:row;align-items:center;flex-wrap:nowrap}
+.tri.h .tn{flex:1 1 0;font-size:16px;padding:6px 8px;min-width:0}
+.tri.h .ta{min-height:44px;width:78px;flex:0 0 78px}
+.tri.h .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid var(--edge)}
+.tri.h .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid var(--edge);border-right:0}
+.tri.h .pillbtn{min-width:60px;padding:8px 10px;font-size:15px}
+#start{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0 6px}
+.card{border:1px solid var(--rule);background:var(--ivory);border-radius:14px;padding:12px 14px}
+.card h2{font-family:var(--font-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 8px;font-weight:700}
+.tri{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.tn{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:19px;line-height:1.2;font-weight:500;text-align:center}
+.ta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;position:relative}
+.ta::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1.6px solid var(--edge)}
+.ta::after{content:'';position:absolute;left:50%;bottom:-1px;margin-left:-5px;border:5px solid transparent;border-top:8px solid var(--edge);border-bottom:0}
+.pillbtn{position:relative;z-index:1;min-height:44px;min-width:96px;border-radius:999px;border:1.5px dashed var(--accent-line);background:var(--paper);color:var(--brass-deep);font-weight:700;font-size:16px;padding:8px 18px}
+.pillbtn.done{border-style:solid;background:var(--ivory);border-color:var(--brass-deep);color:var(--ink)}
+.pillbtn.good{border-style:solid;background:#e6f1ea;border-color:var(--jade);color:#1f4d38}
+.pillbtn.partial{border-style:solid;background:#f6ecd5;border-color:var(--partial)}
+.pillbtn.miss{border-style:solid;background:#f7e4dc;border-color:var(--rust)}
+.card p{margin:8px 0 0;font-size:16px;line-height:1.45}
+.card .why{color:var(--ink-soft)}
+.cue{font-family:var(--font-label);font-size:12.5px;color:var(--ink-soft);text-align:center;margin:2px 0 8px;letter-spacing:.02em}
+/* stage */
+.stage{display:block}
+main{position:relative}
+#map{width:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.band-r{fill:rgba(32,90,128,.11);stroke:#a9c0ce;stroke-width:1;stroke-dasharray:3 4}
+.band-r.rule{fill:rgba(32,90,128,.12);stroke:#a9c0ce}
+.band-r.pop{fill:rgba(72,128,92,.11);stroke:#b3cbb6}
+.band-r.post{fill:rgba(168,114,70,.12);stroke:#d4c2a8}
+.band-t{font-family:var(--font-label);font-size:13px;font-weight:700;letter-spacing:.16em;fill:var(--brass-deep)}
+.motif-t{font-family:var(--font-label);font-size:12px;font-weight:600;letter-spacing:.04em;fill:var(--brass-deep);opacity:.42}
+.bead{fill:none;stroke:var(--brass-deep);stroke-width:1.15;opacity:.42}
+.bead.filled{fill:var(--brass-deep);stroke:var(--brass-deep);opacity:.55}
+.node rect{fill:var(--ivory);stroke:var(--rule);stroke-width:1.2}
+.node text{font-family:var(--font-display);font-size:21px;font-weight:500;fill:var(--ink)}
+.node.hook rect{stroke:var(--partial);stroke-width:1.8}
+.edge path{fill:none;stroke:var(--edge);stroke-width:1.8}
+.tie{stroke:#b7c4c2;stroke-width:1.6;stroke-dasharray:2 4}
+.edge.on path{stroke:var(--brass-deep);stroke-width:2}
+.edge.good path{stroke:var(--jade);stroke-width:2.2}
+.edge.partial path{stroke:var(--partial);stroke-width:2.2}
+.edge.miss path{stroke:var(--rust);stroke-width:2.2}
+.pill{cursor:pointer;outline:none}
+.pill .hit{fill:transparent}
+.pill .cap{fill:var(--paper);stroke:var(--accent-line);stroke-width:1.4;stroke-dasharray:4 3}
+.pill.more .cap{stroke-dasharray:2 4;stroke:#c5d0d0}
+.pill text{font-family:var(--font-label);font-weight:700;fill:var(--brass-deep);font-size:18px}
+.pill.more text{fill:#4e6a70}
+.pill.on .cap{fill:var(--ivory);stroke:var(--brass-deep);stroke-dasharray:none}
+.pill.good .cap{fill:#e6f1ea;stroke:var(--jade);stroke-dasharray:none;stroke-width:1.8}
+.pill.partial .cap{fill:#f6ecd5;stroke:var(--partial);stroke-dasharray:none;stroke-width:1.8}
+.pill.miss .cap{fill:#f7e4dc;stroke:var(--rust);stroke-dasharray:none;stroke-width:1.8}
+.pill.on text,.pill.good text,.pill.partial text,.pill.miss text{fill:var(--ink);font-weight:600}
+.pill.sel .cap{stroke:var(--jade);stroke-width:3.2;stroke-dasharray:none}
+.maphint{font-family:var(--font-label);font-size:12.5px;color:var(--ink-soft);margin:4px 0 0}
+/* sheet */
+.sheet{background:var(--paper);border-top:1px solid var(--rule);padding:12px 16px calc(12px + var(--safe-b));box-shadow:0 -8px 22px rgba(28,24,20,.14);overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet h2{font-family:var(--font-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 6px;font-weight:700}
+.sent{font-size:20px;line-height:1.4;margin:0 0 8px}
+.gap{display:inline-block;min-width:2.6em;border-bottom:2px dashed var(--accent-line);color:var(--brass-deep);font-family:var(--font-label);font-weight:700;text-align:center;font-size:16px}
+.lbl{color:var(--brass-deep);font-style:italic;font-weight:600}
+.say{font-size:17px;line-height:1.45;margin:0 0 10px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.grade button{flex:1 1 0;min-width:0;min-height:48px;padding:10px 6px}
+.box{background:var(--ivory);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 8px}
+.box .k{font-family:var(--font-label);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--brass-deep)}
+.box p{margin:3px 0 0;font-size:16.5px;line-height:1.45}
+.box.you{background:#fff}
+.box.rub{background:#e8eef0}
+.msg{font-size:16px;line-height:1.4;margin:6px 0;color:#5a431f}
+textarea{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);resize:none;min-height:76px;margin:0 0 8px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chip{min-height:44px;font-size:15px;border-radius:999px;border:1px solid var(--brass-deep);background:var(--ivory);padding:8px 14px}
+.chip.ok{background:#e6f1ea;border-color:var(--jade)} .chip.bad{background:#f7e4dc;border-color:var(--rust)}
+.muted{color:var(--ink-soft);font-size:15px;line-height:1.4;margin:0 0 8px}
+.sheet.rest{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:calc(10px + var(--safe-b))}
+.sheet.rest .t{font-size:16px;line-height:1.3;flex:1}
+.sheet.rest .t b{font-family:var(--font-label);font-size:13px;letter-spacing:.04em;color:var(--brass-deep);display:block}
+footer{padding:14px 0 20px;font-size:13px;color:var(--ink-soft);line-height:1.5}
+footer a,footer button.link{color:var(--brass-deep);font-size:13px;min-height:44px}
+/* phone: fixed bottom sheet */
+@media (max-width:899px){
+  .card{padding:10px 12px}
+  .card p{font-size:14.5px;line-height:1.4;margin-top:6px}
+  .tn{font-size:17px;padding:5px 10px}
+  .ta{min-height:48px}
+  .card h2{margin-bottom:6px}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:62vh;border-radius:16px 16px 0 0}
+  body{padding-bottom:var(--sheet-h,96px)}
+  h1{font-size:23px}
+  .lede{font-size:15px}
+}
+/* desktop: two columns, sheet a full-height sticky card beside the map */
+@media (min-width:900px){
+  #start{grid-template-columns:1fr 1fr}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:24px;align-items:start;margin-top:8px}
+  aside{position:sticky;top:12px;align-self:start;width:100%;height:calc(100vh - 24px);max-height:calc(100vh - 24px);overflow:hidden}
+  .sheet{background:var(--ivory);border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 18px rgba(28,24,20,.08);height:100%;max-height:100%;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 20px}
+  .sheet.rest{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:16px;padding-top:20px;padding-bottom:20px}
+  .sheet.rest .t{flex:0 0 auto}
+  .sheet.rest button{align-self:flex-start;min-width:120px}
+  .tri{flex-direction:row;align-items:center}
+  .tn{flex:1}
+  .ta{min-height:44px;min-width:110px;width:130px}
+  .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid var(--edge)}
+  .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid var(--edge);border-right:0}
+}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+input.jot{width:100%;font:inherit;font-size:16px;line-height:1.3;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);min-height:44px;margin:0 0 8px}
+input.jot:focus{outline:3px solid var(--jade);outline-offset:2px}
+.cap-t{font-family:var(--font-label);font-size:11px;font-weight:600;fill:var(--ink-soft);letter-spacing:.01em}
+.node.bound rect{stroke:var(--brass-deep);stroke-width:1.4}
+.sheet .skip{font-size:13px;min-height:44px;padding:8px 4px;margin-left:auto}
+@media (max-width:899px){
+  .hook-tri{flex-direction:row;align-items:center;flex-wrap:nowrap}
+  .hook-tri .tn{flex:1 1 0;font-size:15px;padding:6px 8px;min-width:0}
+  .hook-tri .ta{min-height:44px;width:72px;flex:0 0 72px}
+  .hook-tri .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid var(--edge)}
+  .hook-tri .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid var(--edge);border-right:0}
+  .hook-tri .pillbtn{min-width:56px;padding:8px 8px;font-size:15px}
+}
+@media (max-width:899px) and (max-height:700px){
+  header{padding:8px 0 2px}
+  h1{font-size:21px}
+  .lede{font-size:14px}
+  .card{padding:8px 10px}
+  .card p{font-size:13.5px;line-height:1.35;margin-top:4px}
+  .card h2{margin-bottom:4px}
+  #start{gap:8px;margin:6px 0 4px}
+  .cue{display:none}
+  .bar{margin-top:4px}
+  .sheet{padding:8px 12px calc(8px + var(--safe-b))}
+  .sheet h2{margin:0 0 4px}
+  .sent{font-size:17px;margin:0 0 4px}
+  .say{font-size:15px;margin:0 0 6px}
+  textarea{min-height:56px;margin:0 0 6px}
+  .sheet.rest{padding-top:8px;padding-bottom:calc(8px + var(--safe-b));gap:8px}
+}
+
+button.link.quiet{font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;text-underline-offset:2px}
+button.link.quiet:hover{text-decoration:underline;color:var(--brass-deep)}
+@media (max-width:899px){ button.link.quiet{padding:10px 4px} }
+
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.hint-why{font-size:15px;color:var(--ink-soft);margin:2px 0 0;line-height:1.4}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+  <p class="kicker">Learn Anything · Concept map</p>
+  <h1>Bayes' rule: why a positive test can still be a false alarm</h1>
+  <p class="lede">Each arrow is blank. Write a sentence on how one box leads to the next, then compare it with our explanation. The short label appears afterward as a summary.</p>
+  <div class="bar"><span id="progress" aria-live="polite"></span><span class="bar-links"><button type="button" id="restart" class="link">Start over</button><button type="button" id="showall" class="link quiet">Skip the exercise</button></span></div>
+</header>
+<div id="start"></div>
+<p class="cue" aria-hidden="true">The whole map is just below ↓</p>
+<div class="stage">
+  <main>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Concept map: Bayes' rule">
+      <defs>
+        <pattern id="dotgrid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#1d5360" fill-opacity="0.11"></circle></pattern>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8b8f"></path></marker>
+        <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5360"></path></marker>
+      </defs>
+      <g id="bands"></g><g id="ties"></g><g id="edges"></g><g id="nodes"></g><g id="pills"></g>
+    </svg>
+    <p class="maphint" id="maphint">Tap a ? to explain that arrow. Dashed, lighter ?s are optional.</p>
+  </main>
+  <aside><section class="sheet rest" id="sheet" aria-live="polite"></section></aside>
+</div>
+<footer><a href="https://learn-anything.nonlinearlabs.ai">Learn Anything</a></footer>
+</div>
+<script>const DATA = {
+  width: 600, height: 2160,
+  bands: [
+    { y1: 16, y2: 370, label: 'THE RULE', tone: 'rule' },
+    { y1: 370, y2: 1120, label: 'IN A POPULATION', tone: 'pop' },
+    { y1: 1140, y2: 2144, label: 'AFTER A POSITIVE', tone: 'post' }
+  ],
+  nodes: [
+    { id: 'rule', label: "Bayes' rule", x: 300, y: 118 },
+    { id: 'prior', label: 'Prior probability', x: 165, y: 300 },
+    { id: 'like', label: 'Likelihood', x: 410, y: 300 },
+    { id: 'prev', label: 'Only 1 in 1,000 people have the disease', x: 165, y: 530 },
+    { id: 'sens', label: 'Sensitivity', x: 200, y: 760 },
+    { id: 'fpr', label: 'False positive rate', x: 400, y: 760 },
+    { id: 'tp', label: 'True positives', x: 200, y: 1000 },
+    { id: 'fp', label: 'False positives', x: 400, y: 1000 },
+    { id: 'evid', label: 'Evidence', x: 300, y: 1420 },
+    { id: 'alarm', label: 'Most positive tests are false alarms', x: 165, y: 1720, hook: true },
+    { id: 'ppv', label: 'Positive predictive value', x: 165, y: 1940 },
+    { id: 'post', label: 'Posterior probability', x: 390, y: 2100 }
+  ],
+  ties: [],
+  links: [
+    { id: 'hook', tier: 'core', from: 'prev', to: 'alarm', label: 'means', t: .84, via: [[80, 530], [80, 1720]],
+      decoys: ['prevents', 'requires', 'cancels'],
+      why: 'When only 1 in 1,000 people are sick, almost everyone is healthy. A realistic false-positive rate then produces more false alarms than the few sick people produce true positives.',
+      rubric: 'the disease is rare enough that false positives from the many healthy people outnumber true positives from the few sick people.' },
+    { id: 'fpcount', tier: 'core', from: 'fpr', to: 'fp', label: 'times healthy', t: .5,
+      decoys: ['cancels', 'is caused by', 'replaces'],
+      why: 'False positives are healthy people the test still flags. Count them as the false-positive rate times how many are healthy. When almost everyone is healthy, a small rate still produces many flags.',
+      rubric: 'the number of false positives is the false-positive rate times the number of healthy people.' },
+    { id: 'swamp', tier: 'core', from: 'fp', to: 'alarm', label: 'outnumber, so', t: .78, via: [[580, 1220], [580, 1580], [200, 1580]],
+      decoys: ['are fewer than', 'cancel', 'prove'],
+      why: 'If the positive pile has more false positives than true ones, then most people who test positive do not have the disease.',
+      rubric: 'more false positives than true ones means most positive tests are false alarms.' },
+    { id: 'lowppv', tier: 'core', from: 'alarm', to: 'ppv', label: 'lowers', t: .5,
+      decoys: ['raises', 'is equal to', 'cancels'],
+      why: 'Positive predictive value is the share of positive tests that are true. If most positives are false alarms, that share is small.',
+      rubric: 'when most positives are false alarms, only a small fraction of positives are true, so PPV is low.' },
+    { id: 'ppvis', tier: 'core', from: 'ppv', to: 'post', label: 'is', t: .48,
+      decoys: ['replaces', 'ignores', 'is the prior for'],
+      why: 'After a positive test, the chance they have the disease is exactly the share of positives that are true: the positive predictive value.',
+      rubric: 'given a positive result, PPV is the posterior probability they have the disease.' },
+    { id: 'divide', tier: 'core', from: 'evid', to: 'post', label: 'rescales', t: .52, via: [[525, 1540], [525, 2040]],
+      decoys: ['replaces', 'is added to', 'cancels'],
+      why: 'Prior times likelihood is not yet the chance of the hypothesis. Dividing by the total chance of the data rescales that product so the results add to 1. That rescaled number is the posterior.',
+      rubric: 'dividing prior times likelihood by the chance of the data gives the posterior.' },
+    { id: 'starts', tier: 'more', from: 'rule', to: 'prior', label: 'starts from', t: .42,
+      decoys: ['ignores', 'replaces', 'is equal to'],
+      why: "Bayes' rule does not start from the test result. It starts from how common the hypothesis was before this evidence arrived.",
+      rubric: 'you begin with the chance of the hypothesis before seeing this result.' },
+    { id: 'reweight', tier: 'more', from: 'rule', to: 'like', label: 'reweights', t: .42,
+      decoys: ['replaces', 'is stored in', 'cancels'],
+      why: 'The likelihood is how expected the data is if the hypothesis is true. Multiplying the prior by that boosts hypotheses that make the data look ordinary.',
+      rubric: 'it multiplies the prior by how well each hypothesis predicts the data.' },
+    { id: 'sets', tier: 'more', from: 'prev', to: 'prior', label: 'sets', t: .48,
+      decoys: ['is caused by', 'cancels', 'is the posterior of'],
+      why: 'Before anyone is tested, the chance they have the disease is just how common it is in the population: here, 1 in 1,000. That base rate is the prior.',
+      rubric: 'the population rate is the prior before you see this person\u2019s test.' },
+    { id: 'tps', tier: 'more', from: 'sens', to: 'tp', label: 'times sick', t: .5,
+      decoys: ['cancels', 'is caused by', 'replaces'],
+      why: 'True positives are the sick people the test catches. Count them as sensitivity times how many are sick. With few sick people, even a sensitive test produces only a few true positives.',
+      rubric: 'the number of true positives is sensitivity times the number of sick people.' },
+    { id: 'evidtp', tier: 'more', from: 'tp', to: 'evid', label: 'add to', t: .52, via: [[200, 1240]],
+      decoys: ['cancel', 'replace', 'are the posterior of'],
+      why: 'Every positive test is either a true one or a false one. Adding the true positives to the false positives gives the overall chance of a positive.',
+      rubric: 'true positives plus false positives are all the positive tests, which is the evidence.' },
+    { id: 'evidfp', tier: 'more', from: 'fp', to: 'evid', label: 'add to', t: .42, via: [[400, 1280]],
+      decoys: ['cancel', 'replace', 'are the prior for'],
+      why: 'The chance of a positive is the chance it is a true positive plus the chance it is a false positive. Those two groups are all the positives there are.',
+      rubric: 'false positives plus true positives make the overall chance of a positive test.' },
+    { id: 'likevid', tier: 'more', from: 'like', to: 'evid', label: 'over', t: .86, via: [[525, 300], [525, 1400]],
+      decoys: ['replaces', 'is added to', 'ignores'],
+      why: 'To turn prior times likelihood into a probability of the hypothesis, you divide by the total chance of seeing this data \u2014 the evidence.',
+      rubric: 'prior times likelihood is divided by the overall chance of a positive.' },
+    { id: 'example', tier: 'example', from: 'sens', to: 'like', label: 'if sick', t: .42, via: [[200, 430], [200, 300]],
+      why: 'Sensitivity is the chance a sick person tests positive. For the hypothesis \u201cthis person is sick\u201d and the data \u201cthe test is positive,\u201d that chance is the likelihood.',
+      rubric: 'sensitivity is the chance of a positive if they have the disease, which is the likelihood of this result given sick.' }
+  ]
+};
+</script>
+<script>(function(){
+  "use strict";
+  const L = DATA.links, byId = {}; DATA.nodes.forEach(n => byId[n.id] = n);
+  const IDX = {}; L.forEach((l, i) => IDX[l.id] = i);
+  const CORE = ['hook', 'fpcount', 'swamp', 'lowppv', 'ppvis', 'divide'].map(id => IDX[id]);
+  const MORE = ['starts', 'reweight', 'sets', 'tps', 'evidtp', 'evidfp', 'likevid'].map(id => IDX[id]);
+  const EX = IDX.example;
+  const st = L.map(() => ({ grade: null, written: '', revealed: false, hint: false, hintMsg: '', hintPick: null }));
+  let sel = -1, finishedShown = false;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('map'), gBands = document.getElementById('bands'), gTies = document.getElementById('ties'), gEdges = document.getElementById('edges'), gNodes = document.getElementById('nodes'), gPills = document.getElementById('pills');
+  const sheet = document.getElementById('sheet');
+  const NODE_FONT = "500 21px 'EB Garamond','Iowan Old Style',Palatino,Georgia,serif";
+  const PILL_FONT = "700 18px 'Archivo','Helvetica Neue',Arial,sans-serif";
+  const NODE_MAX_W = 112, PAD_X = 11, PAD_Y = 10, LINE_H = 25, PILL_H = 40, GAP_FROM = 8, GAP_TO = 26;
+  const mctx = document.createElement('canvas').getContext('2d');
+  const measure = (f, t) => { mctx.font = f; return mctx.measureText(t).width; };
+  const lc = s => s.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase());
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const hit = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  const inflate = (r, p) => ({ x: r.x - p, y: r.y - p, w: r.w + p * 2, h: r.h + p * 2 });
+  function wrap(font, text, maxW){ const words = text.split(/\s+/), lines = []; let cur = ''; for (const w of words){ const t = cur ? cur + ' ' + w : w; if (cur && measure(font, t) > maxW){ lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+  const wide = () => window.matchMedia('(min-width:900px)').matches;
+  let scale = 1;
+  function fitScale(){ const w = svg.parentElement.getBoundingClientRect().width || 390; return w / DATA.width; }
+  function waypoints(lk){
+    if (!lk.via) return [];
+    return typeof lk.via[0] === 'number' ? [lk.via] : lk.via;
+  }
+  function polyPts(s, vias){
+    return [[s.x1, s.y1], ...vias, [s.x2, s.y2]];
+  }
+  function atPoly(pts, t){
+    let total = 0;
+    const segs = [];
+    for (let i = 1; i < pts.length; i++){
+      const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      segs.push(len); total += len;
+    }
+    let d = total * t;
+    for (let i = 1; i < pts.length; i++){
+      const len = segs[i - 1];
+      if (d <= len || i === pts.length - 1){
+        const u = len ? Math.min(1, d / len) : 0;
+        return {
+          x: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u,
+          y: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u,
+          tx: pts[i][0] - pts[i - 1][0],
+          ty: pts[i][1] - pts[i - 1][1]
+        };
+      }
+      d -= len;
+    }
+    const n = pts.length;
+    return { x: pts[n - 1][0], y: pts[n - 1][1], tx: 1, ty: 0 };
+  }
+
+  // ---------- map ----------
+  function build(){
+    scale = fitScale();
+    svg.setAttribute('viewBox', `0 0 ${DATA.width} ${DATA.height}`);
+    svg.style.height = Math.round(DATA.height * scale) + 'px';
+    [gBands, gTies, gEdges, gNodes, gPills].forEach(g => g.replaceChildren());
+    el('rect', { fill: 'var(--paper)', x: 0, y: 0, width: DATA.width, height: DATA.height }, gBands);
+    el('rect', { fill: 'url(#dotgrid)', x: 0, y: 0, width: DATA.width, height: DATA.height }, gBands);
+    DATA.bands.forEach(b => { el('rect', { class: 'band-r' + (b.tone ? ' ' + b.tone : ''), x: 4, y: b.y1, width: DATA.width - 8, height: b.y2 - b.y1, rx: 14 }, gBands); el('text', { class: 'band-t', x: DATA.width - 14, y: b.y1 + 22, 'text-anchor': 'end' }, gBands).textContent = b.label; });
+    const motif = el('g', { 'aria-hidden': 'true' }, gBands);
+    el('text', { class: 'motif-t', x: 16, y: 40 }, motif).textContent = 'P(H|E) = P(E|H)P(H) / P(E)';
+    for (let i = 0; i < 10; i++) el('circle', { class: i ? 'bead' : 'bead filled', cx: 20 + i * 10, cy: 56, r: 3.1 }, motif);
+    const rects = {};
+    DATA.nodes.forEach(n => {
+      n.lines = wrap(NODE_FONT, n.label, NODE_MAX_W);
+      let w = 0; n.lines.forEach(l => w = Math.max(w, measure(NODE_FONT, l)));
+      n.w = Math.ceil(w) + PAD_X * 2; n.h = n.lines.length * LINE_H + PAD_Y * 2 - 4;
+      rects[n.id] = { x: n.x - n.w / 2, y: n.y - n.h / 2, w: n.w, h: n.h };
+    });
+    DATA.nodes.forEach(n => {
+      const g = el('g', { class: 'node' + (n.hook ? ' hook' : '') + (n.caption ? ' bound' : ''), 'data-id': n.id }, gNodes);
+      el('rect', { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: 10 }, g);
+      const t = el('text', { x: n.x, y: n.y - (n.lines.length - 1) * LINE_H / 2 + 6, 'text-anchor': 'middle' }, g);
+      n.lines.forEach((ln, i) => el('tspan', { x: n.x, dy: i ? LINE_H : 0 }, t).textContent = ln);
+      if (n.caption){
+        const capLines = wrap("600 11px 'Archivo','Helvetica Neue',Arial,sans-serif", n.caption, 210);
+        const cx = 16, cy = n.y - n.h / 2 - 6 - (capLines.length - 1) * 13;
+        const cap = el('text', { class: 'cap-t', x: cx, y: cy, 'text-anchor': 'start' }, g);
+        capLines.forEach((ln, i) => el('tspan', { x: cx, dy: i ? 13 : 0 }, cap).textContent = ln);
+      }
+    });
+    const trimToward = (node, target, gap) => {
+      const dx = target[0] - node.x, dy = target[1] - node.y;
+      if (!dx && !dy) return [node.x, node.y];
+      const sPad = Math.min(dx ? (node.w / 2 + gap) / Math.abs(dx) : Infinity, dy ? (node.h / 2 + gap) / Math.abs(dy) : Infinity);
+      const s = Math.min(sPad, 0.82);
+      return [node.x + dx * s, node.y + dy * s];
+    };
+    const trim = (lk) => {
+      const A = byId[lk.from], B = byId[lk.to], vias = waypoints(lk);
+      const first = vias[0] || [B.x, B.y];
+      const last = vias.length ? vias[vias.length - 1] : [A.x, A.y];
+      const p1 = trimToward(A, first, GAP_FROM);
+      const p2 = trimToward(B, last, GAP_TO);
+      return { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] };
+    };
+    DATA.ties.forEach(([a, b]) => { const A = byId[a], B = byId[b]; const s = trim({ from: a, to: b }); el('line', { class: 'tie', x1: s.x1, y1: s.y1, x2: A.x + (B.x - A.x) * (1 - 14 / Math.hypot(B.x - A.x, B.y - A.y)), y2: A.y + (B.y - A.y) * (1 - 14 / Math.hypot(B.x - A.x, B.y - A.y)) }, gTies); });
+    const PAD = 16;
+    const obstacles = Object.values(rects).map(r => inflate(r, PAD))
+      .concat(DATA.bands.map(b => ({ x: DATA.width - 210, y: b.y1 + 2, w: 196, h: 26 })))
+      .concat([{ x: 10, y: 26, w: 250, h: 40 }])
+      .concat(DATA.bands.slice(1).map(b => ({ x: 4, y: b.y1 - 10, w: DATA.width - 8, h: 20 })));
+    const trimmed = L.map(lk => trim(lk));
+    L.forEach((lk, i) => {
+      const s = trimmed[i], vias = waypoints(lk);
+      const state = st[i];
+      const cls = lk.tier === 'example' ? 'on' : state.grade ? state.grade : '';
+      const g = el('g', { class: 'edge ' + cls }, gEdges);
+      const pts = polyPts(s, vias);
+      let d = `M${pts[0][0]},${pts[0][1]}`;
+      for (let k = 1; k < pts.length; k++) d += ` L${pts[k][0]},${pts[k][1]}`;
+      el('path', { d, 'marker-end': cls ? 'url(#arrow-on)' : 'url(#arrow)' }, g);
+    });
+    const placed = [];
+    L.forEach((lk, i) => {
+      const A = byId[lk.from], B = byId[lk.to], s = trimmed[i], vias = waypoints(lk), pts = polyPts(s, vias);
+      const state = st[i];
+      const cls = lk.tier === 'example' ? 'on' : state.grade ? state.grade : '';
+      const showLabel = lk.tier === 'example' || !!state.grade;
+      const labeledW = Math.ceil(measure(PILL_FONT, lk.label)) + 22;
+      const drawW = Math.ceil(measure(PILL_FONT, showLabel ? lk.label : '?')) + (showLabel ? 22 : 18);
+      const minHit = 46 / scale;
+      const inView = (cx, cy, w, h) => cx - w / 2 >= PAD && cy - h / 2 >= PAD && cx + w / 2 <= DATA.width - PAD && cy + h / 2 <= DATA.height - PAD;
+      const visAt = (cx, cy) => ({ x: cx - labeledW / 2, y: cy - PILL_H / 2, w: labeledW, h: PILL_H });
+      let box = null;
+      const dts = [0, .06, -.06, .12, -.12, .18, -.18, .26, -.26, .34, -.34];
+      const sides = [0, 10, -10, 18, -18];
+      outer: for (const dt of dts){
+        const tt = Math.min(.88, Math.max(.12, (lk.t || .5) + dt));
+        const p = atPoly(pts, tt);
+        const len = Math.hypot(p.tx, p.ty) || 1;
+        const nx = -p.ty / len, ny = p.tx / len;
+        for (const side of sides){
+          const cx = p.x + nx * side, cy = p.y + ny * side;
+          if (!inView(cx, cy, labeledW, PILL_H)) continue;
+          const vis = visAt(cx, cy);
+          if (obstacles.some(rc => hit(vis, rc))) continue;
+          if (placed.some(p2 => hit(vis, inflate(p2, PAD)))) continue;
+          box = { cx, cy }; break outer;
+        }
+      }
+      if (!box){
+        const p = atPoly(pts, lk.t || .5);
+        const cx = Math.min(DATA.width - labeledW / 2 - PAD, Math.max(labeledW / 2 + PAD, p.x));
+        const cy = Math.min(DATA.height - PILL_H / 2 - PAD, Math.max(PILL_H / 2 + PAD, p.y));
+        box = { cx, cy };
+      }
+      const vis = visAt(box.cx, box.cy);
+      placed.push(vis);
+      const hitW = Math.max(drawW, minHit), hitH = Math.max(PILL_H, minHit);
+      const pg = el('g', { class: 'pill' + (lk.tier === 'more' ? ' more' : '') + (cls ? ' ' + cls.replace('on', 'on') : '') + (i === sel ? ' sel' : ''), role: 'button', tabindex: '0', 'data-idx': i,
+        'aria-label': `Arrow from ${A.label} to ${B.label}. ${showLabel ? 'Label: ' + lk.label + '.' : 'Not yet explained. Press Enter to explain it.'}` }, gPills);
+      el('rect', { class: 'hit', x: box.cx - hitW / 2, y: box.cy - hitH / 2, width: hitW, height: hitH }, pg);
+      el('rect', { class: 'cap', x: box.cx - drawW / 2, y: box.cy - PILL_H / 2, width: drawW, height: PILL_H, rx: PILL_H / 2 }, pg);
+      el('text', { x: box.cx, y: box.cy + 6, 'text-anchor': 'middle' }, pg).textContent = showLabel ? lk.label : '?';
+      lk._box = box;
+    });
+  }
+  svg.addEventListener('click', e => { const p = e.target.closest && e.target.closest('.pill'); if (p) select(+p.dataset.idx); });
+  svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const p = e.target.closest && e.target.closest('.pill'); if (p){ e.preventDefault(); select(+p.dataset.idx); } });
+
+  // ---------- state helpers ----------
+  const isGood = i => st[i].grade === 'good';
+  const isWeak = i => st[i].grade === 'partial' || st[i].grade === 'miss';
+  const coreDone = () => CORE.filter(isGood).length;
+  const moreDone = () => MORE.filter(isGood).length;
+  const coreTried = () => CORE.every(i => st[i].grade);
+  const moreTried = () => MORE.every(i => st[i].grade);
+  const nextCore = () => CORE.find(i => !st[i].grade);
+  const nextMore = () => MORE.find(i => !st[i].grade);
+  const weakCore = () => CORE.filter(isWeak);
+  const weakMore = () => MORE.filter(isWeak);
+  const weakAll = () => weakCore().concat(weakMore());
+  function sentenceEl(i, withLabel){
+    const l = L[i], p = h('p', 'sent');
+    p.append(byId[l.from].label + ' ');
+    p.append(withLabel ? h('span', 'lbl', l.label) : h('span', 'gap', '\u00a0?\u00a0'));
+    p.append(' ' + lc(byId[l.to].label) + '.');
+    return p;
+  }
+  function select(i){
+    sel = i; if (L[i].tier === 'example') { sel = -1; scrollToId('start'); } else if (!st[i].revealed) st[i].openedAt = Date.now();
+    render(); if (sel >= 0) ensureVisible(i);
+  }
+  function scrollToId(id){ const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+  // ---------- start cards ----------
+  function renderStart(){
+    const ex = L[EX], hk = L[IDX.hook], box = document.getElementById('start');
+    box.replaceChildren();
+    const c1 = h('section', 'card'); c1.append(h('h2', '', 'Worked example'));
+    const t1 = h('div', 'tri h');
+    t1.append(h('div', 'tn', byId[ex.from].label));
+    const a1 = h('div', 'ta'); const p1 = h('span', 'pillbtn done', ex.label); a1.append(p1); t1.append(a1);
+    t1.append(h('div', 'tn', byId[ex.to].label)); c1.append(t1);
+    c1.append(h('p', 'why', ex.why)); c1.append(h('p', 'why', 'Same idea if you wrote: ' + ex.rubric));
+    const c2 = h('section', 'card'); c2.append(h('h2', '', 'Your first one'));
+    const t2 = h('div', 'tri hook-tri'); t2.append(h('div', 'tn', byId[hk.from].label));
+    const a2 = h('div', 'ta'); const b2 = h('button', 'pillbtn ' + (st[IDX.hook].grade || ''), st[IDX.hook].grade ? hk.label : '?'); b2.type = 'button'; b2.setAttribute('aria-label', 'Explain how only 1 in 1,000 people having the disease leads to most positive tests being false alarms'); b2.onclick = () => select(IDX.hook); a2.append(b2); t2.append(a2);
+    t2.append(h('div', 'tn', byId[hk.to].label)); c2.append(t2);
+    c2.append(h('p', 'why', 'Tap the ? and write how the first box leads to the second.'));
+    box.append(c1, c2);
+  }
+
+  // ---------- sheet ----------
+  function syncSkip(){
+    const b = document.getElementById('showall'); if (!b) return;
+    b.hidden = sel >= 0 || finishedShown;
+    b.onclick = skipAll;
+  }
+  function render(){
+    build(); renderStart(); renderSheet(); renderProgress(); syncSkip(); layoutSheet(); sizePad();
+    if (sel >= 0 && st[sel].revealed && !st[sel].grade) scrollGradeIntoView();
+  }
+  function renderProgress(){
+    const c = coreDone(), m = moreDone();
+    const w = weakAll().length;
+    document.getElementById('progress').textContent = finishedShown ? 'Finished map shown (not explained by you)' : `${c} of ${CORE.length} core arrows explained` + (m ? ` \u00b7 ${m} extra` : '') + (w ? ` \u00b7 ${w} to revisit` : '');
+  }
+  function renderSheet(){
+    sheet.replaceChildren(); sheet.className = 'sheet' + (sel < 0 ? ' rest' : '');
+    if (sel < 0){
+      const t = h('div', 't'); const c = coreDone();
+if (finishedShown){ t.append(h('b', '', 'Finished map shown'), document.createTextNode('Reading it is the weaker way to learn. Start over to explain the arrows yourself.')); sheet.append(t); return; }
+      if (coreTried()){
+        const weak = weakCore();
+        const left = MORE.filter(i => !st[i].grade).length;
+        const moreWeak = weakMore();
+        if (weak.length){
+          t.append(h('b', '', `${c} of ${CORE.length} explained`), document.createTextNode(`${weak.length} to revisit.`));
+          sheet.append(t);
+          const b = h('button', 'primary', `Revisit the ${weak.length} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(weak[0]); sheet.append(b);
+          if (left){ const k = h('button', '', 'Keep going'); k.type = 'button'; k.onclick = () => select(nextMore()); sheet.append(k); }
+          return;
+        }
+        if (left){
+          t.append(h('b', '', 'Core arrows done'), document.createTextNode(`${left} optional arrow${left > 1 ? 's' : ''} left if you want to keep going.`));
+          sheet.append(t);
+          const b = h('button', 'primary', 'Keep going'); b.type = 'button'; b.onclick = () => select(nextMore()); sheet.append(b);
+          return;
+        }
+        if (moreWeak.length){
+          t.append(h('b', '', 'Optional arrows left to revisit'), document.createTextNode(`${moreWeak.length} you weren't sure about.`));
+          sheet.append(t);
+          const b = h('button', 'primary', `Revisit the ${moreWeak.length} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(moreWeak[0]); sheet.append(b);
+          return;
+        }
+        t.append(h('b', '', 'You have explained every arrow.'), document.createTextNode('Nice work.'));
+        sheet.append(t); return;
+      }
+      t.append(h('b', '', `${c} of ${CORE.length} core arrows explained`), document.createTextNode(c || nextCore() !== CORE[0] ? 'Tap a ? on the map, or take the next one.' : 'Tap the ? above, or any ? on the map below.'));
+      const b = h('button', 'primary', nextCore() !== CORE[0] && nextCore() !== undefined ? 'Next arrow' : 'Start'); b.type = 'button'; b.onclick = () => select(nextCore());
+      sheet.append(t, b); return;
+    }
+    const i = sel, l = L[i], s = st[i];
+    const isCore = l.tier === 'core';
+    sheet.append(h('h2', '', isCore ? `Core arrow ${CORE.indexOf(i) + 1} of ${CORE.length}` : 'Extra arrow'));
+    if (!s.revealed){
+      sheet.append(sentenceEl(i, false));
+      sheet.append(h('p', 'say', 'In a rough sentence, how does the first lead to the second?'));
+      const rows = h('div', 'rows');
+      const ta = h('textarea'); ta.value = s.written; ta.placeholder = 'Write a rough sentence\u2026'; ta.setAttribute('aria-label', 'Your explanation');
+      const enough = text => text.trim().split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length >= 2;
+      const r = h('div', 'row');
+      const b = h('button', 'primary', 'Show why'); b.type = 'button'; b.style.flex = '1 1 100%';
+      const tip = h('p', 'hint-why', 'Write a few words to see why');
+      const syncBtn = () => { const ok = enough(s.written); b.disabled = !ok; tip.hidden = ok; };
+      ta.addEventListener('input', () => { s.written = ta.value; syncBtn(); });
+      ta.addEventListener('focus', () => { setTimeout(layoutSheet, 50); setTimeout(() => { ta.scrollIntoView({ block: 'nearest' }); const show = sheet.querySelector('button.primary'); if (show) show.scrollIntoView({ block: 'nearest' }); }, 120); });
+      b.onclick = () => { if (enough(s.written)) reveal(i); };
+      syncBtn();
+      rows.append(ta, r); r.append(b); rows.append(tip);
+      const r2 = h('div', 'row');
+      const hn = h('button', 'link', s.hint && s.hintPick !== l.label ? 'Hide hint' : 'Need a hint?'); hn.type = 'button'; hn.onclick = () => { s.hint = !s.hint; if (!s.hint) s.hintPick = null; renderSheet(); sizePad(); const t2 = sheet.querySelector('textarea'); if (t2) t2.focus(); };
+      const cl = h('button', 'link', 'Close'); cl.type = 'button'; cl.onclick = () => { sel = -1; render(); };
+      r2.append(hn, cl); rows.append(r2);
+      if (s.hint){
+        const wrapEl = h('div');
+        if (s.hintPick === l.label){
+          wrapEl.append(h('p', 'msg', 'That is the usual verb. Now write the idea in your own words.'));
+        } else {
+          wrapEl.append(h('p', 'muted', 'Hint: which verb fits? Your own words still count more than this one.'));
+          const bank = h('div', 'bank'); const opts = [l.label].concat(l.decoys).sort((a, b) => (a.length * 7 % 5) - (b.length * 7 % 5) || a.localeCompare(b));
+          opts.forEach(o => { const c = h('button', 'chip' + (s.hintPick === o ? ' bad' : ''), o); c.type = 'button'; c.onclick = () => { s.hintPick = o; s.hintMsg = o === l.label ? 'That is the usual verb. Now write the idea in your own words.' : 'Not quite. Think about what this arrow does, then try another.'; renderSheet(); sizePad(); const t2 = sheet.querySelector('textarea'); if (t2) t2.focus(); }; bank.append(c); });
+          wrapEl.append(bank); if (s.hintMsg) wrapEl.append(h('p', 'msg', s.hintMsg));
+        }
+        rows.append(wrapEl);
+      }
+      sheet.append(rows);
+    } else {
+      sheet.append(sentenceEl(i, !!s.grade));
+      const you = h('div', 'box you'); you.append(h('span', 'k', 'You wrote'));
+      you.append(h('p', '', s.written.trim())); sheet.append(you);
+      const why = h('div', 'box'); why.append(h('span', 'k', 'Why'), h('p', '', l.why)); sheet.append(why);
+      const rub = h('div', 'box rub'); rub.append(h('span', 'k', 'Same idea if you wrote'), h('p', '', '\u2026' + l.rubric)); sheet.append(rub);
+      if (!s.grade){
+        sheet.append(h('p', 'say', 'Be honest: did you get that idea?'));
+        const r = h('div', 'row grade');
+        [['go', 'good', 'Got it'], ['mid', 'partial', 'Partly'], ['no', 'miss', 'Not yet']].forEach(([c, g, t]) => { const b = h('button', c, t); b.type = 'button'; b.onclick = () => { s.grade = g; render(); }; r.append(b); });
+        sheet.append(r);
+      } else {
+        const gl = { good: 'Got it', partial: 'Partly', miss: 'Not yet' }[s.grade];
+        sheet.append(h('p', 'muted', `You marked this: ${gl}. The short label on the map is just a summary: \u201c${l.label}\u201d.`));
+        const r = h('div', 'row');
+        const weakNext = (coreTried() ? weakCore() : []).concat(moreTried() ? weakMore() : []).find(j => j !== i);
+        if (nextCore() !== undefined){ const b = h('button', 'primary', 'Next arrow'); b.type = 'button'; b.onclick = () => select(nextCore()); r.append(b); }
+        else if (coreTried() && weakCore().some(j => j !== i || st[i].grade !== 'good')){
+          const nxt = weakCore().find(j => j !== i) ?? (isWeak(i) ? i : undefined);
+          if (nxt !== undefined){ const n = weakCore().length; const b = h('button', 'primary', n === 1 ? 'Revisit the one you were not sure about' : `Revisit the ${n} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(nxt === i ? i : nxt); r.append(b); }
+          if (nextMore() !== undefined){ const k = h('button', '', 'Keep going'); k.type = 'button'; k.onclick = () => select(nextMore()); r.append(k); }
+        } else if (nextMore() !== undefined){ const b = h('button', 'primary', 'Keep going'); b.type = 'button'; b.onclick = () => select(nextMore()); r.append(b); }
+        else if (weakNext !== undefined){ const b = h('button', 'primary', 'Revisit the next one'); b.type = 'button'; b.onclick = () => reopen(weakNext); r.append(b); }
+        else { const b = h('button', 'primary', 'Done'); b.type = 'button'; b.onclick = () => { sel = -1; render(); }; r.append(b); }
+        const t = h('button', '', 'Try again'); t.type = 'button'; t.onclick = () => reopen(i);
+        const c = h('button', 'link', 'Close'); c.type = 'button'; c.onclick = () => { sel = -1; render(); };
+        r.append(t, c); sheet.append(r);
+      }
+    }
+  }
+  function enoughText(text){ return (text || '').trim().split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length >= 2; }
+  function reopen(i){
+    const s = st[i];
+    s.grade = null; s.revealed = false; s.openedAt = Date.now();
+    select(i);
+  }
+  function reveal(i){
+    const s = st[i];
+    if (!enoughText(s.written)){ renderSheet(); sizePad(); const t = sheet.querySelector('textarea'); if (t) t.focus(); return; }
+    s.revealed = true; render(); scrollGradeIntoView();
+  }
+  function skipAll(){
+    if (!confirm('This turns the exercise into reading. Show the finished map anyway?')) return;
+    L.forEach((l, i) => { if (!st[i].grade) { st[i].grade = 'on'; } }); finishedShown = true; sel = -1; render();
+  }
+
+  // ---------- layout: sheet height pad, keyboard lift, scroll-into-view ----------
+  const vvm = () => window.__fakeVV || window.visualViewport || { height: window.innerHeight, offsetTop: 0 };
+  function layoutSheet(){
+    if (wide()){ sheet.style.bottom = ''; sheet.style.maxHeight = ''; return; }
+    const v = vvm(), kb = Math.max(0, window.innerHeight - v.height - (v.offsetTop || 0));
+    sheet.style.bottom = kb + 'px'; sheet.style.maxHeight = Math.round(v.height * (sel >= 0 ? 0.78 : 0.62)) + 'px';
+    sizePad();
+  }
+  function sizePad(){ document.body.style.setProperty('--sheet-h', (wide() ? 0 : Math.ceil(sheet.getBoundingClientRect().height) + 16) + 'px'); }
+  if (window.visualViewport){ window.visualViewport.addEventListener('resize', layoutSheet); window.visualViewport.addEventListener('scroll', layoutSheet); }
+  window.addEventListener('v2:fakevv', layoutSheet);
+  window.addEventListener('v3:fakevv', layoutSheet);
+  window.addEventListener('v4:fakevv', layoutSheet);
+  new ResizeObserver(sizePad).observe(sheet);
+  function scrollGradeIntoView(){
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const grade = sheet.querySelector('.row.grade'); if (!grade) return;
+      const g = grade.getBoundingClientRect(), vh = window.innerHeight;
+      if (g.bottom > vh - 8 || g.top < 8) grade.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }));
+  }
+  function ensureVisible(i){
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const p = document.querySelector(`.pill[data-idx="${i}"]`); if (!p) return;
+      if (wide()){
+        p.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        scrollGradeIntoView();
+        return;
+      }
+      const r = p.getBoundingClientRect(), v = vvm(), sh = sheet.getBoundingClientRect().height, avail = v.height - sh - (window.innerHeight - v.height - (v.offsetTop || 0));
+      if (r.top < 70 || r.bottom > avail - 20) window.scrollBy({ top: r.top - avail * 0.4, behavior: 'smooth' });
+    }));
+  }
+
+  document.getElementById('restart').onclick = () => { st.forEach(s => Object.assign(s, { grade: null, written: '', revealed: false, hint: false, hintMsg: '', hintPick: null, openedAt: 0 })); sel = -1; finishedShown = false; render(); window.scrollTo({ top: 0 }); };
+  window.addEventListener('resize', () => { build(); sizePad(); });
+  render(); layoutSheet();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { build(); sizePad(); });
+  window.__v4 = { select, reopen, st, L, CORE, MORE, enoughText };
+})();
+</script>
+</body></html>
