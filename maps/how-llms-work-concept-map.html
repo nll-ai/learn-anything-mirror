@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<title>How LLMs work: concept map, one token at a time</title>
+<meta name="description" content="Each arrow is blank. Write a sentence on how one box leads to the next, then compare it with our explanation. The short label appears afterward as a summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  --soot:#1d1712; --ivory:#f3efe3; --paper:#fbfaf6; --ink:#1c1814; --ink-soft:#57504a;
+  --rule:#e1dcd0; --brass:#c9a86a; --brass-deep:#7a5f33; --jade:#35785a; --rust:#a4492f;
+  --font-display:'EB Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --font-label:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font-display);color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;min-height:100dvh}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding:12px 0 6px}
+.kicker{font-family:var(--font-label);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 4px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.12em;background:var(--soot);color:var(--brass);border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:1px}
+h1{font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.lede{font-size:16px;line-height:1.45;color:var(--ink-soft);margin:0;max-width:70ch}
+.bar{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#progress{font-family:var(--font-label);font-size:13px;font-weight:600;color:var(--brass-deep)}
+.bar-links{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 4px}
+button{font-family:var(--font-label);font-size:15px;font-weight:600;min-height:44px;min-width:44px;padding:10px 16px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;line-height:1.1}
+button:hover{border-color:var(--soot)}
+button:focus-visible,[role=button]:focus-visible,textarea:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button.primary{background:var(--soot);color:var(--ivory);border-color:var(--soot)}
+button.link{border-color:transparent;background:transparent;color:var(--brass-deep);text-decoration:underline;text-underline-offset:3px;padding:10px 8px}
+button.go{background:#e6f1ea;border-color:var(--jade);color:#1f4d38}
+button.mid{background:#f6ecd5;border-color:var(--brass-deep);color:#5a431f}
+button.no{background:#f7e4dc;border-color:var(--rust);color:#7a2f1c}
+/* start cards */
+.tri.h{flex-direction:row;align-items:center;flex-wrap:nowrap}
+.tri.h .tn{flex:1 1 0;font-size:16px;padding:6px 8px;min-width:0}
+.tri.h .ta{min-height:44px;width:78px;flex:0 0 78px}
+.tri.h .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid #8a7d66}
+.tri.h .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid #8a7d66;border-right:0}
+.tri.h .pillbtn{min-width:60px;padding:8px 10px;font-size:15px}
+#start{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0 6px}
+.card{border:1px solid var(--rule);background:var(--ivory);border-radius:14px;padding:12px 14px}
+.card h2{font-family:var(--font-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 8px;font-weight:700}
+.tri{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.tn{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:19px;line-height:1.2;font-weight:500;text-align:center}
+.ta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;position:relative}
+.ta::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1.6px solid #8a7d66}
+.ta::after{content:'';position:absolute;left:50%;bottom:-1px;margin-left:-5px;border:5px solid transparent;border-top:8px solid #8a7d66;border-bottom:0}
+.pillbtn{position:relative;z-index:1;min-height:44px;min-width:96px;border-radius:999px;border:1.5px dashed #cdb98f;background:var(--paper);color:var(--brass-deep);font-weight:700;font-size:16px;padding:8px 18px}
+.pillbtn.done{border-style:solid;background:var(--ivory);border-color:var(--brass-deep);color:var(--ink)}
+.pillbtn.good{border-style:solid;background:#e6f1ea;border-color:var(--jade);color:#1f4d38}
+.pillbtn.partial{border-style:solid;background:#f6ecd5;border-color:var(--brass-deep)}
+.pillbtn.miss{border-style:solid;background:#f7e4dc;border-color:var(--rust)}
+.card p{margin:8px 0 0;font-size:16px;line-height:1.45}
+.card .why{color:var(--ink-soft)}
+.cue{font-family:var(--font-label);font-size:12.5px;color:var(--ink-soft);text-align:center;margin:2px 0 8px;letter-spacing:.02em}
+/* stage */
+.stage{display:block}
+main{position:relative}
+#map{width:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.band-r{fill:rgba(201,168,106,.08);stroke:#d9c9a2;stroke-width:1;stroke-dasharray:3 4}
+.band-t{font-family:var(--font-label);font-size:13px;font-weight:700;letter-spacing:.16em;fill:var(--brass-deep)}
+.node rect{fill:var(--ivory);stroke:var(--rule);stroke-width:1.2}
+.node text{font-family:var(--font-display);font-size:21px;font-weight:500;fill:var(--ink)}
+.node.hook rect{stroke:var(--brass-deep);stroke-width:1.8}
+.edge path{fill:none;stroke:#b8b0a0;stroke-width:1.8}
+.tie{stroke:#cdc4b0;stroke-width:1.6;stroke-dasharray:2 4}
+.edge.on path{stroke:var(--brass-deep);stroke-width:2}
+.edge.good path{stroke:var(--jade);stroke-width:2.2}
+.edge.partial path{stroke:var(--brass-deep);stroke-width:2.2}
+.edge.miss path{stroke:var(--rust);stroke-width:2.2}
+.pill{cursor:pointer;outline:none}
+.pill .hit{fill:transparent}
+.pill .cap{fill:var(--paper);stroke:#cdb98f;stroke-width:1.4;stroke-dasharray:4 3}
+.pill.more .cap{stroke-dasharray:2 4;stroke:#d9cfb7}
+.pill text{font-family:var(--font-label);font-weight:700;fill:var(--brass-deep);font-size:18px}
+.pill.more text{fill:#a89f8a}
+.pill.on .cap{fill:var(--ivory);stroke:var(--brass-deep);stroke-dasharray:none}
+.pill.good .cap{fill:#e6f1ea;stroke:var(--jade);stroke-dasharray:none;stroke-width:1.8}
+.pill.partial .cap{fill:#f6ecd5;stroke:var(--brass-deep);stroke-dasharray:none;stroke-width:1.8}
+.pill.miss .cap{fill:#f7e4dc;stroke:var(--rust);stroke-dasharray:none;stroke-width:1.8}
+.pill.on text,.pill.good text,.pill.partial text,.pill.miss text{fill:var(--ink);font-weight:600}
+.pill.sel .cap{stroke:var(--jade);stroke-width:3.2;stroke-dasharray:none}
+.maphint{font-family:var(--font-label);font-size:12.5px;color:var(--ink-soft);margin:4px 0 0}
+/* sheet */
+.sheet{background:var(--paper);border-top:1px solid var(--rule);padding:12px 16px calc(12px + var(--safe-b));box-shadow:0 -8px 22px rgba(28,24,20,.14);overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet h2{font-family:var(--font-label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 6px;font-weight:700}
+.sent{font-size:20px;line-height:1.4;margin:0 0 8px}
+.gap{display:inline-block;min-width:2.6em;border-bottom:2px dashed #cdb98f;color:var(--brass-deep);font-family:var(--font-label);font-weight:700;text-align:center;font-size:16px}
+.lbl{color:var(--brass-deep);font-style:italic;font-weight:600}
+.say{font-size:17px;line-height:1.45;margin:0 0 10px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.grade button{flex:1 1 0;min-width:0;min-height:48px;padding:10px 6px}
+.box{background:var(--ivory);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 8px}
+.box .k{font-family:var(--font-label);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--brass-deep)}
+.box p{margin:3px 0 0;font-size:16.5px;line-height:1.45}
+.box.you{background:#fff}
+.box.rub{background:#f6f1e3}
+.msg{font-size:16px;line-height:1.4;margin:6px 0;color:#5a431f}
+textarea{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);resize:none;min-height:76px;margin:0 0 8px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chip{min-height:44px;font-size:15px;border-radius:999px;border:1px solid var(--brass-deep);background:var(--ivory);padding:8px 14px}
+.chip.ok{background:#e6f1ea;border-color:var(--jade)} .chip.bad{background:#f7e4dc;border-color:var(--rust)}
+.muted{color:var(--ink-soft);font-size:15px;line-height:1.4;margin:0 0 8px}
+.sheet.rest{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:calc(10px + var(--safe-b))}
+.sheet.rest .t{font-size:16px;line-height:1.3;flex:1}
+.sheet.rest .t b{font-family:var(--font-label);font-size:13px;letter-spacing:.04em;color:var(--brass-deep);display:block}
+footer{padding:14px 0 20px;font-size:13px;color:var(--ink-soft);line-height:1.5}
+footer a,footer button.link{color:var(--brass-deep);font-size:13px;min-height:44px}
+/* phone: fixed bottom sheet */
+@media (max-width:899px){
+  .card{padding:10px 12px}
+  .card p{font-size:14.5px;line-height:1.4;margin-top:6px}
+  .tn{font-size:17px;padding:5px 10px}
+  .ta{min-height:48px}
+  .card h2{margin-bottom:6px}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:62vh;border-radius:16px 16px 0 0}
+  body{padding-bottom:var(--sheet-h,96px)}
+  h1{font-size:23px}
+  .lede{font-size:15px}
+}
+/* desktop: two columns, sheet sticky beside the map */
+@media (min-width:900px){
+  #start{grid-template-columns:1fr 1fr}
+  .stage{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+  aside{position:sticky;top:12px}
+  .sheet{border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 18px rgba(28,24,20,.08);max-height:calc(100vh - 28px)}
+  .tri{flex-direction:row;align-items:center}
+  .tn{flex:1}
+  .ta{min-height:44px;min-width:110px;width:130px}
+  .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid #8a7d66}
+  .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid #8a7d66;border-right:0}
+}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+input.jot{width:100%;font:inherit;font-size:16px;line-height:1.3;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);min-height:44px;margin:0 0 8px}
+input.jot:focus{outline:3px solid var(--jade);outline-offset:2px}
+.cap-t{font-family:var(--font-label);font-size:11px;font-weight:600;fill:var(--ink-soft);letter-spacing:.01em}
+.node.bound rect{stroke:var(--brass-deep);stroke-width:1.4}
+.sheet .skip{font-size:13px;min-height:44px;padding:8px 4px;margin-left:auto}
+@media (max-width:899px){
+  .hook-tri{flex-direction:row;align-items:center;flex-wrap:nowrap}
+  .hook-tri .tn{flex:1 1 0;font-size:15px;padding:6px 8px;min-width:0}
+  .hook-tri .ta{min-height:44px;width:72px;flex:0 0 72px}
+  .hook-tri .ta::before{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:1.6px solid #8a7d66}
+  .hook-tri .ta::after{left:auto;right:-1px;bottom:auto;top:50%;margin:-5px 0 0;border:5px solid transparent;border-left:8px solid #8a7d66;border-right:0}
+  .hook-tri .pillbtn{min-width:56px;padding:8px 8px;font-size:15px}
+}
+@media (max-width:899px) and (max-height:700px){
+  header{padding:8px 0 2px}
+  h1{font-size:21px}
+  .lede{font-size:14px}
+  .card{padding:8px 10px}
+  .card p{font-size:13.5px;line-height:1.35;margin-top:4px}
+  .card h2{margin-bottom:4px}
+  #start{gap:8px;margin:6px 0 4px}
+  .cue{display:none}
+  .bar{margin-top:4px}
+  .sheet.rest{padding-top:8px;padding-bottom:calc(8px + var(--safe-b));gap:8px}
+}
+@media (min-width:900px){
+  aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-self:start;-webkit-overflow-scrolling:touch}
+  .sheet{max-height:none}
+}
+
+button.link.quiet{font-size:12.5px;font-weight:500;color:var(--ink-soft);text-decoration:none;text-underline-offset:2px}
+button.link.quiet:hover{text-decoration:underline;color:var(--brass-deep)}
+@media (max-width:899px){ button.link.quiet{padding:10px 4px} }
+
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.hint-why{font-size:15px;color:var(--ink-soft);margin:2px 0 0;line-height:1.4}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+  <p class="kicker">Learn Anything · Concept map</p>
+  <h1>How large language models work, one token at a time</h1>
+  <p class="lede">Each arrow is blank. Write a sentence on how one box leads to the next, then compare it with our explanation. The short label appears afterward as a summary.</p>
+  <div class="bar"><span id="progress" aria-live="polite"></span><span class="bar-links"><button type="button" id="restart" class="link">Start over</button><button type="button" id="showall" class="link quiet">Skip the exercise</button></span></div>
+</header>
+<div id="start"></div>
+<p class="cue" aria-hidden="true">The whole map is just below ↓</p>
+<div class="stage">
+  <main>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Concept map: How large language models work">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7d66"></path></marker>
+        <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a5f33"></path></marker>
+      </defs>
+      <g id="bands"></g><g id="ties"></g><g id="edges"></g><g id="nodes"></g>
+    </svg>
+    <p class="maphint" id="maphint">Tap a ? to explain that arrow. Dashed, lighter ?s are optional. Dotted lines group the temperature settings; they are not arrows to fill.</p>
+  </main>
+  <aside><section class="sheet rest" id="sheet" aria-live="polite"></section></aside>
+</div>
+<footer><a href="https://learn-anything.nonlinearlabs.ai">Learn Anything</a></footer>
+</div>
+<script>const DATA = {
+  width: 480, height: 1245,
+  bands: [
+    { y1: 20, y2: 350, label: 'DURING TRAINING' },
+    { y1: 350, y2: 1230, label: 'AT ANSWER TIME' }
+  ],
+  nodes: [
+    { id: 'llm', label: 'Large language model', x: 240, y: 80 },
+    { id: 'train', label: 'Lots of training text', x: 75, y: 230 },
+    { id: 'ntp', label: 'Next-token prediction', x: 335, y: 350, caption: 'This is the training task, and it is also how the model answers.' },
+    { id: 'ctx', label: 'Context window', x: 70, y: 530 },
+    { id: 'probs', label: 'Probabilities for each next token', x: 240, y: 530 },
+    { id: 'hall', label: 'A fluent but wrong statement', x: 425, y: 545 },
+    { id: 'attn', label: 'Attention', x: 70, y: 700 },
+    { id: 'temp', label: 'Temperature', x: 410, y: 700 },
+    { id: 'sample', label: 'Sampling: picking one token', x: 215, y: 850 },
+    { id: 'low', label: 'Low temperature', x: 285, y: 1000 },
+    { id: 'high', label: 'High temperature', x: 410, y: 1000 },
+    { id: 'same', label: 'Nearly the same answer for the same prompt', x: 265, y: 1160, hook: true },
+    { id: 'varied', label: 'More varied output', x: 410, y: 1160 }
+  ],
+  ties: [['temp', 'low'], ['temp', 'high']],
+  links: [
+    { id: 'hook', tier: 'core', from: 'low', to: 'same', label: 'gives', t: .7,
+      decoys: ['blocks', 'requires', 'predicts'],
+      why: 'The lower the temperature, the more often the top token wins. Near zero, the same prompt gives nearly the same answer. Nearly, because ties and small numerical differences can still change a run.',
+      rubric: 'turning temperature down makes the most likely token win almost every time, so repeat runs on the same prompt barely differ.' },
+    { id: 'high', tier: 'core', from: 'high', to: 'varied', label: 'gives', t: .5,
+      decoys: ['blocks', 'requires', 'predicts'],
+      why: 'At high temperature the odds are flatter, so less likely tokens get picked more often and the output varies more from run to run. Very high settings can also make it incoherent.',
+      rubric: 'turning it up gives less likely tokens a better chance, so outputs vary more between runs.' },
+    { id: 'tctl', tier: 'core', from: 'temp', to: 'sample', label: 'controls', t: .5,
+      decoys: ['feeds', 'trains', 'predicts'],
+      why: 'While the model is generating an answer, temperature sharpens or flattens the odds before a token is picked. It rescales the model\u2019s raw scores and then the odds are computed again: low makes the top token stand out, high evens the odds.',
+      rubric: 'while answering, temperature sharpens or flattens the odds before a token is picked.' },
+    { id: 'pout', tier: 'core', from: 'ntp', to: 'probs', label: 'outputs', t: .22,
+      decoys: ['reads', 'trains on', 'is made of'],
+      why: 'The model does not output a word. It gives a score to every possible next token, and those scores are turned into probabilities.',
+      rubric: 'the result is a score, then a probability, for every possible next token, not a single word.' },
+    { id: 'pfeed', tier: 'core', from: 'probs', to: 'sample', label: 'feed into', t: .5,
+      decoys: ['replace', 'are trained by', 'depend on'],
+      why: 'Sampling is how one token gets picked from those probabilities. That can even mean always taking the top token. The picked token is added back to the text, and the whole process repeats.',
+      rubric: 'one token is picked from those probabilities and added back, and the loop repeats.' },
+    { id: 'hall', tier: 'core', from: 'ntp', to: 'hall', label: 'can produce', t: .99,
+      decoys: ['prevents', 'checks', 'depends on'],
+      why: 'A likely next token can still be factually wrong. Sounding likely is not the same as being true.',
+      rubric: 'likely-sounding text is not the same as true text, so a fluent answer can be wrong.' },
+    { id: 'learn', tier: 'more', from: 'llm', to: 'train', label: 'learns from', t: .35,
+      decoys: ['is stored in', 'is part of', 'predicts'],
+      why: 'An LLM picks up the patterns of language by training on a huge amount of text.',
+      rubric: 'it is trained on a large amount of text.' },
+    { id: 'trainfor', tier: 'more', from: 'llm', to: 'ntp', label: 'is trained for', t: .7,
+      decoys: ['is part of', 'predicts', 'is made of'],
+      why: 'Pretraining teaches one skill: given the text so far, predict the next token. Later training can teach it to follow instructions, but answers are still generated one token at a time.',
+      rubric: 'its basic training task is predicting the next token from the text so far.' },
+    { id: 'attn', tier: 'more', from: 'ctx', to: 'attn', label: 'is read with', t: .5,
+      decoys: ['is replaced by', 'is stored in', 'trains'],
+      why: 'Attention lets the model weigh which earlier tokens matter most when predicting the next one.',
+      rubric: 'attention weighs which earlier tokens matter most for the next prediction.' },
+    { id: 'example', tier: 'example', from: 'ntp', to: 'ctx', label: 'reads', t: .72,
+      why: 'To predict the next token, the model uses the context window: the text so far, up to a size limit. The window holds tokens: small pieces of text, often a word or part of a word.',
+      rubric: 'it uses the text so far \u2014 the prompt plus what it has already written \u2014 to predict the next token.' }
+  ]
+};
+</script>
+<script>(function(){
+  "use strict";
+  const L = DATA.links, byId = {}; DATA.nodes.forEach(n => byId[n.id] = n);
+  const IDX = {}; L.forEach((l, i) => IDX[l.id] = i);
+  const CORE = ['hook', 'high', 'tctl', 'pout', 'pfeed', 'hall'].map(id => IDX[id]);
+  const MORE = ['learn', 'trainfor', 'attn'].map(id => IDX[id]);
+  const EX = IDX.example;
+  const st = L.map(() => ({ grade: null, written: '', revealed: false, hint: false, hintMsg: '', hintPick: null }));
+  let sel = -1, finishedShown = false;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('map'), gBands = document.getElementById('bands'), gTies = document.getElementById('ties'), gEdges = document.getElementById('edges'), gNodes = document.getElementById('nodes');
+  const sheet = document.getElementById('sheet');
+  const NODE_FONT = "500 21px 'EB Garamond','Iowan Old Style',Palatino,Georgia,serif";
+  const PILL_FONT = "700 18px 'Archivo','Helvetica Neue',Arial,sans-serif";
+  const NODE_MAX_W = 112, PAD_X = 11, PAD_Y = 10, LINE_H = 25, PILL_H = 40, GAP_FROM = 6, GAP_TO = 14;
+  const mctx = document.createElement('canvas').getContext('2d');
+  const measure = (f, t) => { mctx.font = f; return mctx.measureText(t).width; };
+  const lc = s => s.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase());
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const hit = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  function wrap(font, text, maxW){ const words = text.split(/\s+/), lines = []; let cur = ''; for (const w of words){ const t = cur ? cur + ' ' + w : w; if (cur && measure(font, t) > maxW){ lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+  const wide = () => window.matchMedia('(min-width:900px)').matches;
+  let scale = 1;
+  function fitScale(){ const w = svg.parentElement.getBoundingClientRect().width || 390; return Math.min(1, w / DATA.width); }
+
+  // ---------- map ----------
+  function build(){
+    scale = fitScale();
+    svg.setAttribute('viewBox', `0 0 ${DATA.width} ${DATA.height}`);
+    svg.style.height = Math.round(DATA.height * scale) + 'px';
+    [gBands, gTies, gEdges, gNodes].forEach(g => g.replaceChildren());
+    DATA.bands.forEach(b => { el('rect', { class: 'band-r', x: 4, y: b.y1, width: DATA.width - 8, height: b.y2 - b.y1, rx: 14 }, gBands); el('text', { class: 'band-t', x: 16, y: b.y1 + 22 }, gBands).textContent = b.label; });
+    const rects = {};
+    DATA.nodes.forEach(n => {
+      n.lines = wrap(NODE_FONT, n.label, NODE_MAX_W);
+      let w = 0; n.lines.forEach(l => w = Math.max(w, measure(NODE_FONT, l)));
+      n.w = Math.ceil(w) + PAD_X * 2; n.h = n.lines.length * LINE_H + PAD_Y * 2 - 4;
+      rects[n.id] = { x: n.x - n.w / 2, y: n.y - n.h / 2, w: n.w, h: n.h };
+    });
+    DATA.nodes.forEach(n => {
+      const g = el('g', { class: 'node' + (n.hook ? ' hook' : '') + (n.caption ? ' bound' : ''), 'data-id': n.id }, gNodes);
+      el('rect', { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: 10 }, g);
+      const t = el('text', { x: n.x, y: n.y - (n.lines.length - 1) * LINE_H / 2 + 6, 'text-anchor': 'middle' }, g);
+      n.lines.forEach((ln, i) => el('tspan', { x: n.x, dy: i ? LINE_H : 0 }, t).textContent = ln);
+      if (n.caption){
+        const capLines = wrap("600 11px 'Archivo','Helvetica Neue',Arial,sans-serif", n.caption, 210);
+        const cx = 16, cy = n.y - n.h / 2 - 6 - (capLines.length - 1) * 13;
+        const cap = el('text', { class: 'cap-t', x: cx, y: cy, 'text-anchor': 'start' }, g);
+        capLines.forEach((ln, i) => el('tspan', { x: cx, dy: i ? 13 : 0 }, cap).textContent = ln);
+      }
+    });
+    const trim = (A, B) => {
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const sA = Math.min(dx ? (A.w / 2 + GAP_FROM) / Math.abs(dx) : Infinity, dy ? (A.h / 2 + GAP_FROM) / Math.abs(dy) : Infinity);
+      const sB = 1 - Math.min(dx ? (B.w / 2 + GAP_TO) / Math.abs(dx) : Infinity, dy ? (B.h / 2 + GAP_TO) / Math.abs(dy) : Infinity);
+      return { x1: A.x + dx * sA, y1: A.y + dy * sA, x2: A.x + dx * sB, y2: A.y + dy * sB };
+    };
+    DATA.ties.forEach(([a, b]) => { const A = byId[a], B = byId[b]; const s = trim(A, B); el('line', { class: 'tie', x1: s.x1, y1: s.y1, x2: A.x + (B.x - A.x) * (1 - 14 / Math.hypot(B.x - A.x, B.y - A.y)), y2: A.y + (B.y - A.y) * (1 - 14 / Math.hypot(B.x - A.x, B.y - A.y)) }, gTies); });
+    const PW = Math.ceil(Math.max(...L.map(l => measure(PILL_FONT, l.label)))) + 20;
+    const hitH = Math.max(PILL_H, 46 / scale), hitW = Math.max(PW, 46 / scale);
+    const placed = [];
+    L.forEach((lk, i) => {
+      const A = byId[lk.from], B = byId[lk.to], s = trim(A, B);
+      const state = st[i];
+      const cls = lk.tier === 'example' ? 'on' : state.grade ? state.grade : '';
+      const g = el('g', { class: 'edge ' + cls }, gEdges);
+      el('path', { d: `M${s.x1},${s.y1} L${s.x2},${s.y2}`, 'marker-end': cls ? 'url(#arrow-on)' : 'url(#arrow)' }, g);
+      const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+      let box = null;
+      for (const dt of [0, .1, -.1, .18, -.18, .26, -.26]){
+        const tt = Math.min(.82, Math.max(.18, (lk.t || .5) + dt));
+        const cx = s.x1 + dx * tt, cy = s.y1 + dy * tt;
+        const r = { x: cx - hitW / 2, y: cy - hitH / 2, w: hitW, h: hitH };
+        const vis = { x: cx - PW / 2 - 4, y: cy - PILL_H / 2 - 4, w: PW + 8, h: PILL_H + 8 };
+        const nodeHit = Object.values(rects).some(rc => hit(vis, rc));
+        if (!nodeHit && !placed.some(p => hit(r, p))){ box = { cx, cy, hit: r }; break; }
+      }
+      if (!box){ const cx = s.x1 + dx * (lk.t || .5), cy = s.y1 + dy * (lk.t || .5); box = { cx, cy, hit: { x: cx - hitW / 2, y: cy - hitH / 2, w: hitW, h: hitH } }; }
+      placed.push(box.hit);
+      const showLabel = lk.tier === 'example' || !!state.grade;
+      const pg = el('g', { class: 'pill' + (lk.tier === 'more' ? ' more' : '') + (cls ? ' ' + cls.replace('on', 'on') : '') + (i === sel ? ' sel' : ''), role: 'button', tabindex: '0', 'data-idx': i,
+        'aria-label': `Arrow from ${A.label} to ${B.label}. ${showLabel ? 'Label: ' + lk.label + '.' : 'Not yet explained. Press Enter to explain it.'}` }, g);
+      el('rect', { class: 'hit', x: box.hit.x, y: box.hit.y, width: box.hit.w, height: box.hit.h }, pg);
+      el('rect', { class: 'cap', x: box.cx - PW / 2, y: box.cy - PILL_H / 2, width: PW, height: PILL_H, rx: PILL_H / 2 }, pg);
+      el('text', { x: box.cx, y: box.cy + 6, 'text-anchor': 'middle' }, pg).textContent = showLabel ? lk.label : '?';
+      lk._box = box;
+    });
+  }
+  svg.addEventListener('click', e => { const p = e.target.closest && e.target.closest('.pill'); if (p) select(+p.dataset.idx); });
+  svg.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const p = e.target.closest && e.target.closest('.pill'); if (p){ e.preventDefault(); select(+p.dataset.idx); } });
+
+  // ---------- state helpers ----------
+  const isGood = i => st[i].grade === 'good';
+  const isWeak = i => st[i].grade === 'partial' || st[i].grade === 'miss';
+  const coreDone = () => CORE.filter(isGood).length;
+  const moreDone = () => MORE.filter(isGood).length;
+  const coreTried = () => CORE.every(i => st[i].grade);
+  const moreTried = () => MORE.every(i => st[i].grade);
+  const nextCore = () => CORE.find(i => !st[i].grade);
+  const nextMore = () => MORE.find(i => !st[i].grade);
+  const weakCore = () => CORE.filter(isWeak);
+  const weakMore = () => MORE.filter(isWeak);
+  const weakAll = () => weakCore().concat(weakMore());
+  function sentenceEl(i, withLabel){
+    const l = L[i], p = h('p', 'sent');
+    p.append(byId[l.from].label + ' ');
+    p.append(withLabel ? h('span', 'lbl', l.label) : h('span', 'gap', '\u00a0?\u00a0'));
+    p.append(' ' + lc(byId[l.to].label) + '.');
+    return p;
+  }
+  function select(i){
+    sel = i; if (L[i].tier === 'example') { sel = -1; scrollToId('start'); } else if (!st[i].revealed) st[i].openedAt = Date.now();
+    render(); if (sel >= 0) ensureVisible(i);
+  }
+  function scrollToId(id){ const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+  // ---------- start cards ----------
+  function renderStart(){
+    const ex = L[EX], hk = L[IDX.hook], box = document.getElementById('start');
+    box.replaceChildren();
+    const c1 = h('section', 'card'); c1.append(h('h2', '', 'Worked example'));
+    const t1 = h('div', 'tri h');
+    t1.append(h('div', 'tn', byId[ex.from].label));
+    const a1 = h('div', 'ta'); const p1 = h('span', 'pillbtn done', ex.label); a1.append(p1); t1.append(a1);
+    t1.append(h('div', 'tn', byId[ex.to].label)); c1.append(t1);
+    c1.append(h('p', 'why', ex.why)); c1.append(h('p', 'why', 'Same idea if you wrote: ' + ex.rubric));
+    const c2 = h('section', 'card'); c2.append(h('h2', '', 'Your first one'));
+    const t2 = h('div', 'tri hook-tri'); t2.append(h('div', 'tn', byId[hk.from].label));
+    const a2 = h('div', 'ta'); const b2 = h('button', 'pillbtn ' + (st[IDX.hook].grade || ''), st[IDX.hook].grade ? hk.label : '?'); b2.type = 'button'; b2.setAttribute('aria-label', 'Explain how low temperature leads to nearly the same answer for the same prompt'); b2.onclick = () => select(IDX.hook); a2.append(b2); t2.append(a2);
+    t2.append(h('div', 'tn', byId[hk.to].label)); c2.append(t2);
+    c2.append(h('p', 'why', 'Tap the ? and write how the first box leads to the second.'));
+    box.append(c1, c2);
+  }
+
+  // ---------- sheet ----------
+  function syncSkip(){
+    const b = document.getElementById('showall'); if (!b) return;
+    b.hidden = sel >= 0 || finishedShown;
+    b.onclick = skipAll;
+  }
+  function render(){
+    build(); renderStart(); renderSheet(); renderProgress(); syncSkip(); sizePad();
+    if (sel >= 0 && st[sel].revealed && !st[sel].grade) scrollGradeIntoView();
+  }
+  function renderProgress(){
+    const c = coreDone(), m = moreDone();
+    const w = weakAll().length;
+    document.getElementById('progress').textContent = finishedShown ? 'Finished map shown (not explained by you)' : `${c} of ${CORE.length} core arrows explained` + (m ? ` \u00b7 ${m} extra` : '') + (w ? ` \u00b7 ${w} to revisit` : '');
+  }
+  function renderSheet(){
+    sheet.replaceChildren(); sheet.className = 'sheet' + (sel < 0 ? ' rest' : '');
+    if (sel < 0){
+      const t = h('div', 't'); const c = coreDone();
+if (finishedShown){ t.append(h('b', '', 'Finished map shown'), document.createTextNode('Reading it is the weaker way to learn. Start over to explain the arrows yourself.')); sheet.append(t); return; }
+      if (coreTried()){
+        const weak = weakCore();
+        const left = MORE.filter(i => !st[i].grade).length;
+        const moreWeak = weakMore();
+        if (weak.length){
+          t.append(h('b', '', `${c} of ${CORE.length} explained`), document.createTextNode(`${weak.length} to revisit.`));
+          sheet.append(t);
+          const b = h('button', 'primary', `Revisit the ${weak.length} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(weak[0]); sheet.append(b);
+          if (left){ const k = h('button', '', 'Keep going'); k.type = 'button'; k.onclick = () => select(nextMore()); sheet.append(k); }
+          return;
+        }
+        if (left){
+          t.append(h('b', '', 'Core arrows done'), document.createTextNode(`${left} optional arrow${left > 1 ? 's' : ''} left if you want to keep going.`));
+          sheet.append(t);
+          const b = h('button', 'primary', 'Keep going'); b.type = 'button'; b.onclick = () => select(nextMore()); sheet.append(b);
+          return;
+        }
+        if (moreWeak.length){
+          t.append(h('b', '', 'Optional arrows left to revisit'), document.createTextNode(`${moreWeak.length} you weren't sure about.`));
+          sheet.append(t);
+          const b = h('button', 'primary', `Revisit the ${moreWeak.length} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(moreWeak[0]); sheet.append(b);
+          return;
+        }
+        t.append(h('b', '', 'You have explained every arrow.'), document.createTextNode('Nice work.'));
+        sheet.append(t); return;
+      }
+      t.append(h('b', '', `${c} of ${CORE.length} core arrows explained`), document.createTextNode(c || nextCore() !== CORE[0] ? 'Tap a ? on the map, or take the next one.' : 'Tap the ? above, or any ? on the map below.'));
+      const b = h('button', 'primary', nextCore() !== CORE[0] && nextCore() !== undefined ? 'Next arrow' : 'Start'); b.type = 'button'; b.onclick = () => select(nextCore());
+      sheet.append(t, b); return;
+    }
+    const i = sel, l = L[i], s = st[i];
+    const isCore = l.tier === 'core';
+    sheet.append(h('h2', '', isCore ? `Core arrow ${CORE.indexOf(i) + 1} of ${CORE.length}` : 'Extra arrow'));
+    if (!s.revealed){
+      sheet.append(sentenceEl(i, false));
+      sheet.append(h('p', 'say', 'Write a sentence on how the first box leads to the next.'));
+      const rows = h('div', 'rows');
+      const ta = h('textarea'); ta.value = s.written; ta.placeholder = 'Write a rough sentence\u2026'; ta.setAttribute('aria-label', 'Your explanation');
+      const enough = text => text.trim().split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length >= 2;
+      const r = h('div', 'row');
+      const b = h('button', 'primary', 'Show why'); b.type = 'button'; b.style.flex = '1 1 100%';
+      const tip = h('p', 'hint-why', 'Write a few words to see why');
+      const syncBtn = () => { const ok = enough(s.written); b.disabled = !ok; tip.hidden = ok; };
+      ta.addEventListener('input', () => { s.written = ta.value; syncBtn(); });
+      ta.addEventListener('focus', () => { setTimeout(layoutSheet, 50); setTimeout(() => ta.scrollIntoView({ block: 'nearest' }), 120); });
+      b.onclick = () => { if (enough(s.written)) reveal(i); };
+      syncBtn();
+      rows.append(ta, r); r.append(b); rows.append(tip);
+      const r2 = h('div', 'row');
+      const hn = h('button', 'link', s.hint && s.hintPick !== l.label ? 'Hide hint' : 'Need a hint?'); hn.type = 'button'; hn.onclick = () => { s.hint = !s.hint; if (!s.hint) s.hintPick = null; renderSheet(); sizePad(); const t2 = sheet.querySelector('textarea'); if (t2) t2.focus(); };
+      const cl = h('button', 'link', 'Close'); cl.type = 'button'; cl.onclick = () => { sel = -1; render(); };
+      r2.append(hn, cl); rows.append(r2);
+      if (s.hint){
+        const wrapEl = h('div');
+        if (s.hintPick === l.label){
+          wrapEl.append(h('p', 'msg', 'That is the usual verb. Now write the idea in your own words.'));
+        } else {
+          wrapEl.append(h('p', 'muted', 'Hint: which verb fits? Your own words still count more than this one.'));
+          const bank = h('div', 'bank'); const opts = [l.label].concat(l.decoys).sort((a, b) => (a.length * 7 % 5) - (b.length * 7 % 5) || a.localeCompare(b));
+          opts.forEach(o => { const c = h('button', 'chip' + (s.hintPick === o ? ' bad' : ''), o); c.type = 'button'; c.onclick = () => { s.hintPick = o; s.hintMsg = o === l.label ? 'That is the usual verb. Now write the idea in your own words.' : 'Not quite. Think about what this arrow does, then try another.'; renderSheet(); sizePad(); const t2 = sheet.querySelector('textarea'); if (t2) t2.focus(); }; bank.append(c); });
+          wrapEl.append(bank); if (s.hintMsg) wrapEl.append(h('p', 'msg', s.hintMsg));
+        }
+        rows.append(wrapEl);
+      }
+      sheet.append(rows);
+    } else {
+      sheet.append(sentenceEl(i, !!s.grade));
+      const you = h('div', 'box you'); you.append(h('span', 'k', 'You wrote'));
+      you.append(h('p', '', s.written.trim())); sheet.append(you);
+      const why = h('div', 'box'); why.append(h('span', 'k', 'Why'), h('p', '', l.why)); sheet.append(why);
+      const rub = h('div', 'box rub'); rub.append(h('span', 'k', 'Same idea if you wrote'), h('p', '', '\u2026' + l.rubric)); sheet.append(rub);
+      if (!s.grade){
+        sheet.append(h('p', 'say', 'Be honest: did you get that idea?'));
+        const r = h('div', 'row grade');
+        [['go', 'good', 'Got it'], ['mid', 'partial', 'Partly'], ['no', 'miss', 'Not yet']].forEach(([c, g, t]) => { const b = h('button', c, t); b.type = 'button'; b.onclick = () => { s.grade = g; render(); }; r.append(b); });
+        sheet.append(r);
+      } else {
+        const gl = { good: 'Got it', partial: 'Partly', miss: 'Not yet' }[s.grade];
+        sheet.append(h('p', 'muted', `You marked this: ${gl}. The short label on the map is just a summary: \u201c${l.label}\u201d.`));
+        const r = h('div', 'row');
+        const weakNext = (coreTried() ? weakCore() : []).concat(moreTried() ? weakMore() : []).find(j => j !== i);
+        if (nextCore() !== undefined){ const b = h('button', 'primary', 'Next arrow'); b.type = 'button'; b.onclick = () => select(nextCore()); r.append(b); }
+        else if (coreTried() && weakCore().some(j => j !== i || st[i].grade !== 'good')){
+          const nxt = weakCore().find(j => j !== i) ?? (isWeak(i) ? i : undefined);
+          if (nxt !== undefined){ const n = weakCore().length; const b = h('button', 'primary', n === 1 ? 'Revisit the one you were not sure about' : `Revisit the ${n} you weren't sure about`); b.type = 'button'; b.onclick = () => reopen(nxt === i ? i : nxt); r.append(b); }
+          if (nextMore() !== undefined){ const k = h('button', '', 'Keep going'); k.type = 'button'; k.onclick = () => select(nextMore()); r.append(k); }
+        } else if (nextMore() !== undefined){ const b = h('button', 'primary', 'Keep going'); b.type = 'button'; b.onclick = () => select(nextMore()); r.append(b); }
+        else if (weakNext !== undefined){ const b = h('button', 'primary', 'Revisit the next one'); b.type = 'button'; b.onclick = () => reopen(weakNext); r.append(b); }
+        else { const b = h('button', 'primary', 'Done'); b.type = 'button'; b.onclick = () => { sel = -1; render(); }; r.append(b); }
+        const t = h('button', '', 'Try again'); t.type = 'button'; t.onclick = () => reopen(i);
+        const c = h('button', 'link', 'Close'); c.type = 'button'; c.onclick = () => { sel = -1; render(); };
+        r.append(t, c); sheet.append(r);
+      }
+    }
+  }
+  function enoughText(text){ return (text || '').trim().split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length >= 2; }
+  function reopen(i){
+    const s = st[i];
+    s.grade = null; s.revealed = false; s.openedAt = Date.now();
+    select(i);
+  }
+  function reveal(i){
+    const s = st[i];
+    if (!enoughText(s.written)){ renderSheet(); sizePad(); const t = sheet.querySelector('textarea'); if (t) t.focus(); return; }
+    s.revealed = true; render(); scrollGradeIntoView();
+  }
+  function skipAll(){
+    if (!confirm('This turns the exercise into reading. Show the finished map anyway?')) return;
+    L.forEach((l, i) => { if (!st[i].grade) { st[i].grade = 'on'; } }); finishedShown = true; sel = -1; render();
+  }
+
+  // ---------- layout: sheet height pad, keyboard lift, scroll-into-view ----------
+  const vvm = () => window.__fakeVV || window.visualViewport || { height: window.innerHeight, offsetTop: 0 };
+  function layoutSheet(){
+    if (wide()){ sheet.style.bottom = ''; return; }
+    const v = vvm(), kb = Math.max(0, window.innerHeight - v.height - (v.offsetTop || 0));
+    sheet.style.bottom = kb + 'px'; sheet.style.maxHeight = Math.round(v.height * 0.62) + 'px';
+    sizePad();
+  }
+  function sizePad(){ document.body.style.setProperty('--sheet-h', (wide() ? 0 : Math.ceil(sheet.getBoundingClientRect().height) + 16) + 'px'); }
+  if (window.visualViewport){ window.visualViewport.addEventListener('resize', layoutSheet); window.visualViewport.addEventListener('scroll', layoutSheet); }
+  window.addEventListener('v2:fakevv', layoutSheet);
+  window.addEventListener('v3:fakevv', layoutSheet);
+  window.addEventListener('v4:fakevv', layoutSheet);
+  new ResizeObserver(sizePad).observe(sheet);
+  function scrollGradeIntoView(){
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const grade = sheet.querySelector('.row.grade'); if (!grade) return;
+      const g = grade.getBoundingClientRect(), vh = window.innerHeight;
+      if (g.bottom > vh - 8 || g.top < 8) grade.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }));
+  }
+  function ensureVisible(i){
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const p = document.querySelector(`.pill[data-idx="${i}"]`); if (!p) return;
+      if (wide()){
+        p.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        scrollGradeIntoView();
+        return;
+      }
+      const r = p.getBoundingClientRect(), v = vvm(), sh = sheet.getBoundingClientRect().height, avail = v.height - sh - (window.innerHeight - v.height - (v.offsetTop || 0));
+      if (r.top < 70 || r.bottom > avail - 20) window.scrollBy({ top: r.top - avail * 0.4, behavior: 'smooth' });
+    }));
+  }
+
+  document.getElementById('restart').onclick = () => { st.forEach(s => Object.assign(s, { grade: null, written: '', revealed: false, hint: false, hintMsg: '', hintPick: null, openedAt: 0 })); sel = -1; finishedShown = false; render(); window.scrollTo({ top: 0 }); };
+  window.addEventListener('resize', () => { build(); sizePad(); });
+  render(); layoutSheet();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { build(); sizePad(); });
+  window.__v4 = { select, reopen, st, L, CORE, MORE, enoughText };
+})();
+</script>
+</body></html>
